@@ -1,0 +1,759 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Моя книга рецептов</title>
+<meta name="theme-color" content="#F3F6F1" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#111613" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Рецепты">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<style>
+:root{
+  --bg:#F3F6F1; --surface:#FFFFFF; --ink:#1B241F; --muted:#5B6961; --line:#D9E1D8;
+  --accent:#2C684C; --on-accent:#FFFFFF; --soft:#E3EDE6; --saffron:#B97A0B; --saffron-soft:#FAEFD5;
+  --danger:#B3261E;
+  --scrim:rgba(12,18,14,.48);
+  --f-display:'Unbounded',system-ui,'Segoe UI',sans-serif;
+  --f-body:'Manrope',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --r:14px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root{
+  --bg:#111613; --surface:#1A211D; --ink:#E6EDE8; --muted:#9BA8A0; --line:#2B3530;
+  --accent:#74C49B; --on-accent:#0D1410; --soft:#1F2F27; --saffron:#E6B64C; --saffron-soft:#2E2715;
+  --danger:#F2B8B5;
+  --scrim:rgba(0,0,0,.6); color-scheme:dark;}}
+html,body{margin:0;background:var(--bg);color:var(--ink)}
+body{font-family:var(--f-body);font-size:16px;line-height:1.45;-webkit-tap-highlight-color:transparent;padding-top:env(safe-area-inset-top,0px)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:40;background:var(--bg)}
+[hidden]{display:none!important}
+*{box-sizing:border-box}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px;border-radius:8px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0}
+.wrap{max-width:980px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+
+header.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--bg);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+.brand{font-family:var(--f-display);font-weight:600;font-size:18px;letter-spacing:-.01em}
+.sync{display:flex;align-items:center;gap:6px;font-size:12.5px;color:var(--muted);margin-top:2px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--accent)}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;color:var(--ink);flex:none}
+.iconbtn:active{background:var(--soft)}
+
+main{padding-block:16px 150px}
+.sec{display:grid;gap:12px;margin-bottom:26px}
+.sec-h{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.sec-h h2{font-size:16px}
+.hint{font-size:13.5px;color:var(--muted)}
+
+.search{display:flex;align-items:center;gap:10px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:0 16px;height:50px;margin-bottom:22px}
+.search input{border:0;outline:0;background:transparent;flex:1;min-width:0;font-size:16px}
+.search svg{flex:none;color:var(--muted)}
+
+.rail{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(148px,44%);gap:12px;overflow-x:auto;padding-bottom:4px;scroll-snap-type:x mandatory}
+@media(min-width:700px){.rail{grid-auto-columns:190px}}
+.fcard{scroll-snap-align:start;text-align:left;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:12px;display:grid;gap:10px}
+.fcard .ph{aspect-ratio:4/3;max-width:100%;border-radius:10px;display:grid;place-items:center;font-family:var(--f-display);font-size:28px}
+.fcard b{font-weight:700;line-height:1.25}
+.fcard span{font-size:13px;color:var(--muted)}
+
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:2px}
+.chip{flex:none;height:38px;padding:0 15px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-weight:600;font-size:14px}
+.chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+.list{display:grid;gap:8px}
+@media(min-width:760px){.list{grid-template-columns:1fr 1fr}}
+.row{display:flex;gap:12px;align-items:center;width:100%;text-align:left;padding:12px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r);min-width:0}
+.tile{flex:none;width:52px;height:52px;border-radius:12px;display:grid;place-items:center;font-family:var(--f-display);font-weight:600;font-size:20px;background:var(--soft);color:var(--accent)}
+.tile.warm,.ph.warm{background:var(--saffron-soft);color:var(--saffron)}
+.ph{background:var(--soft);color:var(--accent)}
+.row-t{min-width:0;flex:1}
+.row-t b{display:block;font-weight:700;line-height:1.25}
+.row-t span{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.row .go{color:var(--muted);flex:none}
+.empty{padding:28px 16px;text-align:center;color:var(--muted);border:1px dashed var(--line);border-radius:var(--r)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 18px;border-radius:12px;font-weight:700;background:var(--soft);color:var(--ink);text-decoration:none}
+.btn.primary{background:var(--accent);color:var(--on-accent)}
+.btn.small{min-height:38px;padding:0 12px;font-size:14px;border-radius:10px}
+.btn.ghost{background:transparent;border:1px solid var(--line)}
+.btn.danger{background:transparent;border:1px solid var(--line);color:var(--danger)}
+.btn-row{display:flex;flex-wrap:wrap;gap:8px}
+
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:var(--surface);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px)}
+nav .wrap{display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:9px 0 10px;font-size:12px;font-weight:600;color:var(--muted);min-height:62px}
+nav button[aria-current="page"]{color:var(--accent)}
+nav button[aria-current="page"] svg{background:var(--soft);border-radius:999px}
+nav svg{width:46px;height:28px;padding:3px 12px}
+.fab{position:fixed;right:max(20px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(84px + env(safe-area-inset-bottom,0px));z-index:31;width:62px;height:62px;border-radius:20px;background:var(--accent);color:var(--on-accent);font-size:32px;line-height:1;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+
+.panel{position:fixed;inset:0;z-index:50;background:var(--bg);overflow-y:auto;padding-top:env(safe-area-inset-top,0px);padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
+@media(min-width:900px){.panel{left:auto;width:min(580px,56vw);border-left:1px solid var(--line);box-shadow:-16px 0 48px rgba(0,0,0,.14)}}
+.pin{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:20px}
+.pbar{position:sticky;top:0;z-index:2;background:var(--bg);display:flex;justify-content:space-between;align-items:center;gap:8px;padding-block:10px;border-bottom:1px solid var(--line)}
+.back{display:flex;align-items:center;gap:6px;font-weight:700;min-height:44px;padding-right:10px}
+.hero-ph{aspect-ratio:16/7;max-width:100%;border-radius:var(--r);display:grid;place-items:center;font-family:var(--f-display);font-size:44px}
+.meta{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--muted);font-size:14px}
+.meta b{color:var(--ink)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:12px}
+.card h3{font-size:15px}
+.stepper{display:flex;align-items:center;gap:6px}
+.stepper button{width:40px;height:40px;border-radius:10px;background:var(--soft);font-size:20px;font-weight:700}
+.stepper output{min-width:86px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.ings{list-style:none;margin:0;padding:0;display:grid}
+.ings label{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+.ings li:last-child label{border-bottom:0}
+.ings input{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.ings .q{margin-left:auto;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+.ings input:checked ~ span{text-decoration:line-through;color:var(--muted)}
+.steps{margin:0;padding:0;list-style:none;display:grid;gap:14px;counter-reset:s}
+.steps li{display:grid;grid-template-columns:30px 1fr;gap:10px;counter-increment:s}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:700;font-size:14px}
+.tmr{display:inline-block;margin-top:4px;font-size:13px;font-weight:700;color:var(--saffron)}
+textarea,.field{width:100%;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:12px;font-size:16px;min-width:0}
+textarea{min-height:96px;resize:vertical}
+.link-row{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:var(--soft);color:var(--ink);text-decoration:none;font-weight:700;min-width:0}
+.link-row small{display:block;font-weight:500;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.link-row > span:last-child{min-width:0}
+.play{width:40px;height:40px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;flex:none}
+
+.backdrop{position:fixed;inset:0;z-index:60;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--surface);width:100%;max-width:620px;max-height:92%;overflow-y:auto;border-radius:22px 22px 0 0;padding-top:10px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+.grip{width:44px;height:5px;border-radius:9px;background:var(--line);justify-self:center}
+.opt{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);width:100%}
+.opt i{font-style:normal;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.opt b{display:block}
+.opt span{font-size:13.5px;color:var(--muted)}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--bg);padding:4px;border-radius:12px;border:1px solid var(--line)}
+.seg button{min-height:40px;border-radius:9px;font-weight:700;font-size:14px;color:var(--muted)}
+.seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.fields3{display:grid;grid-template-columns:1.4fr 1fr .8fr;gap:8px}
+.fields3 label{display:grid;gap:4px}
+ol.how{margin:0;padding-left:20px;display:grid;gap:8px}
+
+.cook{position:fixed;inset:0;z-index:70;background:var(--surface);display:flex;flex-direction:column;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(16px + env(safe-area-inset-bottom,0px));padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+.cook-top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.cook-prog{display:flex;gap:5px;margin-top:12px}
+.cook-prog span{flex:1;height:5px;border-radius:5px;background:var(--line)}
+.cook-prog span.on{background:var(--accent)}
+.cook-body{flex:1;display:flex;flex-direction:column;justify-content:center;gap:24px;max-width:760px;margin:0 auto;width:100%;overflow-y:auto}
+.cook-n{font-size:13px;text-transform:uppercase;letter-spacing:.08em;font-weight:700;color:var(--muted)}
+.cook-t{font-size:clamp(24px,6vw,38px);line-height:1.3;font-weight:600;text-wrap:pretty}
+.timer{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.timer output{font-family:var(--f-display);font-size:34px;font-variant-numeric:tabular-nums;color:var(--saffron)}
+.cook-nav{display:grid;grid-template-columns:1fr 2fr;gap:10px;max-width:760px;margin:0 auto;width:100%}
+.cook-nav .btn{min-height:60px;font-size:18px}
+
+.conv{display:grid;grid-template-columns:1fr 1.3fr;gap:8px}
+.res{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.res div{background:var(--bg);border-radius:10px;padding:10px 12px}
+.res b{display:block;font-size:20px;font-variant-numeric:tabular-nums}
+.res span{font-size:13px;color:var(--muted)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:12px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);font-weight:700}
+td.num{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
+.tip{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;display:flex;gap:10px;align-items:flex-start}
+.tip > div{flex:1;min-width:0}
+.tip small{display:block;font-size:11.5px;letter-spacing:.07em;text-transform:uppercase;font-weight:700;color:var(--saffron);margin-bottom:4px}
+.tip .x{color:var(--muted);width:32px;height:32px;border-radius:8px;flex:none;font-size:20px;line-height:1}
+.spice{display:grid;gap:4px;padding:12px 0;border-bottom:1px solid var(--line)}
+.spice:last-child{border-bottom:0}
+.spice span{color:var(--muted);font-size:14px}
+
+.shop li{display:flex;align-items:center;gap:12px;padding:12px 4px;border-bottom:1px solid var(--line)}
+.shop label{flex:1;min-width:0}
+.shop{list-style:none;margin:0;padding:0}
+.shop input[type=checkbox]{width:24px;height:24px;accent-color:var(--accent);flex:none}
+.shop small{display:block;color:var(--muted);font-size:12.5px}
+.shop .done span{text-decoration:line-through;color:var(--muted)}
+.add-line{display:flex;gap:8px}
+.add-line input{flex:1}
+
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:14.5px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
+@media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}.panel{animation:fade .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.4}}@keyframes fade{from{opacity:.4}}}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap">
+  <div>
+    <div class="brand">Моя книга рецептов</div>
+    <div class="sync"><span class="dot"></span><span id="savedinfo">Хранится в этом телефоне</span></div>
+  </div>
+  <button class="iconbtn" data-a="sheet" data-v="backup" aria-label="Резервная копия и настройки"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg></button>
+</div></header>
+
+<main><div class="wrap" id="view"></div></main>
+
+<button class="fab" data-a="add" aria-label="Добавить рецепт">+</button>
+
+<nav class="tabs"><div class="wrap">
+  <button data-a="tab" data-v="mine"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/><path d="M9 8h6"/></svg>Мои рецепты</button>
+  <button data-a="tab" data-v="later"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12v18l-6-4-6 4z"/></svg>На потом</button>
+  <button data-a="tab" data-v="ref"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M8 18h2M12 18h2M16 15v3"/></svg>Справочник</button>
+  <button data-a="tab" data-v="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h2l2.4 11h10.2L20 7H6.2"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg>Покупки</button>
+</div></nav>
+
+<div id="detail" class="panel" hidden></div>
+<div id="sheetwrap" class="backdrop" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true"></div></div>
+<div id="cook" class="cook" hidden></div>
+<div id="toast" class="toast" hidden role="status"></div>
+<input type="file" id="importfile" accept="application/json,.json" hidden>
+
+<script>
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const I = (n,q,u) => ({n,q,u});
+const St = (t,min) => ({t,min:min||null});
+const KEY = 'recipebook.v1';
+
+/* ---------- starter data (first launch only) ---------- */
+function starter(){
+  const R = (o) => Object.assign({freq:false,later:false,cooked:0,last:'',note:'',video:null,source:''}, o);
+  return {
+  uid: 100,
+  recipes:[
+    R({id:1,title:'Сырники',cat:'Завтрак',time:'25 мин',serv:2,freq:true,
+     ings:[I('Творог 5%',400,'г'),I('Яйцо',1,'шт'),I('Мука',3,'ст.л.'),I('Сахар',2,'ст.л.'),I('Соль',null,'щепотка')],
+     steps:[St('Размять творог вилкой, добавить яйцо, сахар и соль.'),St('Всыпать муку, перемешать и слепить 8 сырников.'),St('Обвалять в муке и жарить на среднем огне по 4 минуты с каждой стороны.',4)],
+     note:'Творог отжимать не нужно. Подаю со сметаной и вареньем.'}),
+    R({id:2,title:'Борщ',cat:'Супы',time:'2 ч',serv:6,freq:true,
+     ings:[I('Говядина на кости',600,'г'),I('Свёкла',2,'шт'),I('Капуста',300,'г'),I('Картофель',3,'шт'),I('Морковь',1,'шт'),I('Лук',1,'шт'),I('Томатная паста',2,'ст.л.'),I('Чеснок',2,'зубч.')],
+     steps:[St('Сварить бульон из говядины, снимая пену. Около 90 минут.',90),St('Свёклу натереть и потушить с томатной пастой 15 минут.',15),St('Морковь и лук обжарить до мягкости.'),St('В бульон положить картофель, через 10 минут добавить капусту.',10),St('Заправить свёклой и зажаркой, варить 10 минут, в конце добавить чеснок.',10)],
+     note:'Ложка уксуса в свёклу при тушении: цвет остаётся ярким.'}),
+    R({id:3,title:'Курица с рисом в духовке',cat:'Основное',time:'1 ч 10 мин',serv:4,freq:true,
+     ings:[I('Куриные бёдра',8,'шт'),I('Рис длиннозёрный',1,'стак.'),I('Горячая вода',2,'стак.'),I('Паприка',1,'ч.л.'),I('Чеснок',3,'зубч.'),I('Соль',null,'по вкусу')],
+     steps:[St('Натереть бёдра паприкой, чесноком и солью, оставить на 20 минут.',20),St('Промыть рис, выложить в форму и залить горячей водой.'),St('Сверху выложить бёдра кожей вверх, накрыть фольгой.'),St('Запекать 40 минут при 190 °C, затем снять фольгу и запекать ещё 15 минут.',40)],
+     note:'В форму 30×20 помещается ровно 8 бёдер.'}),
+    R({id:4,title:'Овсянка с яблоком',cat:'Завтрак',time:'10 мин',serv:1,freq:true,
+     ings:[I('Овсяные хлопья',50,'г'),I('Молоко',200,'мл'),I('Яблоко',1,'шт'),I('Корица',0.5,'ч.л.'),I('Мёд',1,'ч.л.')],
+     steps:[St('Довести молоко до кипения.'),St('Всыпать хлопья и варить 5 минут, помешивая.',5),St('Добавить тёртое яблоко, корицу и мёд.')]}),
+    R({id:5,title:'Гречка с грибами',cat:'Основное',time:'35 мин',serv:3,
+     ings:[I('Гречка',200,'г'),I('Шампиньоны',300,'г'),I('Лук',1,'шт'),I('Сливочное масло',30,'г')],
+     steps:[St('Отварить гречку 20 минут.',20),St('Обжарить лук и грибы на масле до золотистого цвета.'),St('Смешать с гречкой, накрыть и дать постоять 5 минут.',5)]}),
+    R({id:6,title:'Шакшука',cat:'Завтрак',time:'25 мин',serv:2,later:true,
+     ings:[I('Яйца',4,'шт'),I('Помидоры',4,'шт'),I('Болгарский перец',1,'шт'),I('Лук',1,'шт'),I('Зира',0.5,'ч.л.')],
+     steps:[St('Обжарить лук и перец.'),St('Добавить нарезанные помидоры и зиру, тушить 10 минут.',10),St('Сделать лунки, вбить яйца, накрыть крышкой на 5 минут.',5)],
+     note:'Попробовать с фетой.'}),
+    R({id:7,title:'Том ям',cat:'Супы',time:'40 мин',serv:4,later:true,
+     ings:[I('Креветки',300,'г'),I('Паста том ям',2,'ст.л.'),I('Кокосовое молоко',400,'мл'),I('Шампиньоны',150,'г'),I('Лайм',1,'шт')],
+     steps:[St('Довести до кипения 1 л воды с пастой том ям.'),St('Добавить грибы и варить 5 минут.',5),St('Влить кокосовое молоко, положить креветки на 3 минуты.',3),St('Выжать лайм, подавать с кинзой.')]}),
+    R({id:8,title:'Банановый хлеб',cat:'Выпечка',time:'1 ч 15 мин',serv:8,later:true,
+     ings:[I('Спелые бананы',3,'шт'),I('Мука',250,'г'),I('Сахар',100,'г'),I('Сливочное масло',80,'г'),I('Яйцо',2,'шт'),I('Сода',1,'ч.л.')],
+     steps:[St('Размять бананы, смешать с растопленным маслом, сахаром и яйцами.'),St('Добавить муку с содой и перемешать.'),St('Выпекать 55 минут при 175 °C в форме для кекса.',55)]}),
+  ],
+  shop:[],
+  tips:[
+    {cat:'Крупы',t:'Рис промывать до прозрачной воды, тогда он не слипается.'},
+    {cat:'Мясо',t:'После духовки дать мясу полежать 10 минут под фольгой: сок останется внутри.'},
+    {cat:'Выпечка',t:'Масло и яйца для теста достать из холодильника за час.'},
+    {cat:'Замены',t:'1 яйцо в выпечке можно заменить 1 ст.л. молотого льна и 3 ст.л. воды.'},
+    {cat:'Хранение',t:'Зелень хранить в банке с водой, как букет, накрыв пакетом.'},
+  ]};
+}
+
+/* ---------- state & storage ---------- */
+const S = { tab:'mine', q:'', cat:'Все', ref:'calc', open:null, serv:null, checked:{}, sheet:null, dest:'mine', cook:null, showVid:false, editing:null,
+  uid:100, recipes:[], shop:[], tips:[] };
+
+function load(){
+  let d = null;
+  try { d = JSON.parse(localStorage.getItem(KEY)); } catch(_){}
+  if (!d || !Array.isArray(d.recipes)) d = starter();
+  applyData(d);
+}
+function applyData(d){
+  S.recipes = d.recipes || []; S.shop = d.shop || []; S.tips = d.tips || [];
+  S.uid = Math.max(d.uid||100, ...S.recipes.map(r=>+r.id||0));
+}
+function dataObj(){ return {app:'recipebook', v:1, saved:new Date().toISOString(), uid:S.uid, recipes:S.recipes, shop:S.shop, tips:S.tips}; }
+let saveTimer;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    try { localStorage.setItem(KEY, JSON.stringify(dataObj())); }
+    catch(_){ toast('Не удалось сохранить: в телефоне кончилось место для приложения'); }
+  }, 150);
+}
+window.addEventListener('pagehide', () => { clearTimeout(saveTimer); try{ localStorage.setItem(KEY, JSON.stringify(dataObj())); }catch(_){} });
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
+
+const CAT_LIST = ['Завтрак','Супы','Основное','Салаты','Выпечка','Десерты','Напитки','Другое'];
+const warm = r => r.cat==='Завтрак' || r.cat==='Выпечка' || r.cat==='Десерты';
+const byId = id => S.recipes.find(r => r.id===id);
+
+function fmtQ(q, k){
+  if (q==null) return '';
+  let v = q*k;
+  v = v >= 10 ? Math.round(v) : Math.round(v*10)/10;
+  return String(v).replace('.', ',');
+}
+function ingText(g, k){ return g.q==null ? (g.u||'') : `${fmtQ(g.q,k)} ${g.u||''}`.trim(); }
+function plural(n, f){ const m10=n%10, m100=n%100; if(m10===1&&m100!==11) return f[0]; if(m10>=2&&m10<=4&&(m100<10||m100>=20)) return f[1]; return f[2]; }
+const porc = n => plural(n,['порция','порции','порций']);
+const times = n => plural(n,['раз','раза','раз']);
+const MONTHS = ['января','февраля','марта','апреля','мая','июня','июля','августа','сентября','октября','ноября','декабря'];
+function fmtDate(iso){
+  if (!iso) return '';
+  const d = new Date(iso); if (isNaN(d)) return iso;
+  const day = x => new Date(x.getFullYear(), x.getMonth(), x.getDate()).getTime();
+  const diff = Math.round((day(new Date()) - day(d))/864e5);
+  if (diff===0) return 'сегодня'; if (diff===1) return 'вчера';
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear()!==new Date().getFullYear()?' '+d.getFullYear():''}`;
+}
+
+let tt;
+function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2600); }
+
+const chev = '<svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
+function rowHTML(r){
+  const parts = r.later ? [r.time!=='—'?r.time:'', r.source||r.cat]
+    : [r.time!=='—'?r.time:'', `${r.serv} ${porc(r.serv)}`, r.cooked ? `готовил ${r.cooked} ${times(r.cooked)}` : ''];
+  const sub = parts.filter(Boolean).join(' · ');
+  return `<button class="row" data-a="open" data-v="${r.id}"><span class="tile ${warm(r)?'warm':''}">${esc((r.title||'?')[0])}</span><span class="row-t"><b>${esc(r.title)}</b><span>${esc(sub)}${r.video?' · есть видео':''}</span></span>${chev}</button>`;
+}
+
+/* ---------- tabs ---------- */
+function render(){
+  document.querySelectorAll('nav button').forEach(b => { if (b.dataset.v===S.tab) b.setAttribute('aria-current','page'); else b.removeAttribute('aria-current'); });
+  const v = $('#view');
+  if (S.tab==='mine') { v.innerHTML = mineHTML(); renderList(); }
+  if (S.tab==='later') v.innerHTML = laterHTML();
+  if (S.tab==='ref') { v.innerHTML = refHTML(); if (S.ref==='calc') calc(); }
+  if (S.tab==='shop') v.innerHTML = shopHTML();
+}
+
+function mineHTML(){
+  const freq = S.recipes.filter(r => !r.later && r.freq);
+  const cats = ['Все', ...CAT_LIST.filter(c => S.recipes.some(r => !r.later && r.cat===c))];
+  if (!cats.includes(S.cat)) S.cat = 'Все';
+  return `
+  <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <input id="search" type="search" placeholder="Название, продукт или заметка" value="${esc(S.q)}" aria-label="Поиск"></label>
+  <div id="freqsec" class="sec" ${S.q||!freq.length?'hidden':''}>
+    <div class="sec-h"><h2>Готовлю чаще всего</h2><span class="hint">${freq.length} ${plural(freq.length,['рецепт','рецепта','рецептов'])}</span></div>
+    <div class="rail">${freq.map(r=>`<button class="fcard" data-a="open" data-v="${r.id}"><span class="ph ${warm(r)?'warm':''}">${esc((r.title||'?')[0])}</span><b>${esc(r.title)}</b><span>${esc(r.time)}</span></button>`).join('')}</div>
+  </div>
+  <div class="sec">
+    <div class="sec-h"><h2 id="list-h">Все мои рецепты</h2></div>
+    <div class="chips" id="cats">${cats.map(c=>`<button class="chip" data-a="cat" data-v="${c}" aria-pressed="${S.cat===c}">${c}</button>`).join('')}</div>
+    <div class="list" id="list"></div>
+  </div>`;
+}
+function renderList(){
+  const q = S.q.trim().toLowerCase();
+  let rs = S.recipes.filter(r => !r.later);
+  if (S.cat!=='Все') rs = rs.filter(r => r.cat===S.cat);
+  if (q) rs = S.recipes.filter(r => (r.title+' '+r.note+' '+r.ings.map(g=>g.n).join(' ')).toLowerCase().includes(q));
+  const freqOn = S.recipes.some(r => !r.later && r.freq);
+  $('#freqsec').hidden = !!q || !freqOn;
+  $('#cats').hidden = !!q;
+  $('#list-h').textContent = q ? `Найдено: ${rs.length}` : 'Все мои рецепты';
+  $('#list').innerHTML = rs.length ? rs.map(rowHTML).join('')
+    : `<div class="empty">${q ? 'Ничего не нашлось. Попробуйте ввести продукт, например «курица».' : 'Пока пусто. Нажмите «+», чтобы добавить первый рецепт.'}</div>`;
+}
+
+function laterHTML(){
+  const rs = S.recipes.filter(r => r.later);
+  return `<div class="sec">
+    <div class="sec-h"><h2>Хочу попробовать</h2><span class="hint">${rs.length}</span></div>
+    <p class="hint" style="margin:0">Когда приготовите и понравится, нажмите «Приготовил», и рецепт переедет в «Мои рецепты».</p>
+    <div class="list">${rs.length ? rs.map(rowHTML).join('') : '<div class="empty">Здесь пусто. Нажмите «+» и сохраните рецепт «на потом».</div>'}</div>
+  </div>`;
+}
+
+/* ---------- reference ---------- */
+const UNITS = {
+  g:{l:'граммы',k:'m',f:1}, kg:{l:'килограммы',k:'m',f:1000}, lb:{l:'фунты (lb)',k:'m',f:453.6}, oz:{l:'унции (oz)',k:'m',f:28.35},
+  ml:{l:'миллилитры',k:'v',f:1}, l:{l:'литры',k:'v',f:1000}, cup:{l:'стакан 200 мл',k:'v',f:200}, cupus:{l:'cup (США, 240 мл)',k:'v',f:240},
+  tbsp:{l:'столовые ложки',k:'v',f:15}, tsp:{l:'чайные ложки',k:'v',f:5}, floz:{l:'fl oz (США)',k:'v',f:29.57},
+  c:{l:'°C',k:'t'}, f:{l:'°F',k:'t'},
+};
+const OVEN = [
+  ['Курица целиком, 1,5 кг','180 °C','1 ч 20 мин','Готова, если сок из бедра прозрачный'],
+  ['Куриные бёдра, голени','200 °C','35–40 мин',''],
+  ['Свинина куском, 1 кг','180 °C','1 ч 30 мин','Под фольгой, последние 15 мин без неё'],
+  ['Говядина ростбиф, 1 кг','200 °C','45–60 мин','Внутри 55–60 °C, если нужна средняя прожарка'],
+  ['Рыба, филе','200 °C','15–20 мин',''],
+  ['Рыба целиком, 600 г','190 °C','25–30 мин',''],
+  ['Картофель дольками','200 °C','35–40 мин','Перевернуть на середине'],
+  ['Овощи кусочками','220 °C','20–25 мин',''],
+  ['Творожная запеканка','180 °C','40 мин',''],
+  ['Кекс в форме','175 °C','45–55 мин','Проверять деревянной шпажкой'],
+];
+const SPICE = [
+  ['Курица','паприка, чеснок, тимьян, куркума, карри'],
+  ['Свинина','тмин, розмарин, горчица, чеснок, кориандр'],
+  ['Говядина','чёрный перец, лавровый лист, розмарин, мускатный орех'],
+  ['Баранина','зира, кориандр, мята, розмарин'],
+  ['Рыба','укроп, лимонная цедра, белый перец, тимьян'],
+  ['Овощи на гриле','орегано, базилик, копчёная паприка'],
+  ['Супы','лавровый лист, душистый перец, укроп, петрушка'],
+  ['Выпечка','корица, ваниль, кардамон, мускатный орех'],
+];
+const CUP = [['Мука','130 г'],['Сахар','180 г'],['Рис','180 г'],['Гречка','165 г'],['Манка','150 г'],['Овсяные хлопья','80 г'],['Молоко, вода','200 г']];
+
+function refHTML(){
+  const tabs = [['calc','Калькулятор'],['oven','Духовка'],['spice','Приправы'],['tips','Мои советы']];
+  let body = '';
+  if (S.ref==='calc') body = `
+    <div class="card"><h3>Перевод мер</h3>
+      <div class="conv"><input id="cv-val" class="field" type="number" inputmode="decimal" value="1" aria-label="Количество">
+        <select id="cv-unit" class="field" aria-label="Единица">${Object.entries(UNITS).map(([k,u])=>`<option value="${k}" ${k==='lb'?'selected':''}>${u.l}</option>`).join('')}</select></div>
+      <div class="res" id="cv-res"></div>
+    </div>
+    <div class="card"><h3>Пересчёт на другое число порций</h3>
+      <div class="conv" style="grid-template-columns:1fr 1fr 1fr">
+        <label class="hint">Было порций<input id="pr-a" class="field" type="number" inputmode="decimal" value="4"></label>
+        <label class="hint">Нужно порций<input id="pr-b" class="field" type="number" inputmode="decimal" value="6"></label>
+        <label class="hint">Количество<input id="pr-q" class="field" type="number" inputmode="decimal" value="300"></label>
+      </div>
+      <div class="res"><div><b id="pr-r">450</b><span>столько взять</span></div><div><b id="pr-k">× 1,5</b><span>множитель</span></div></div>
+    </div>
+    <div class="card"><h3>Сколько весит стакан 200 мл</h3>
+      <div class="tbl-wrap"><table><tbody>${CUP.map(([a,b])=>`<tr><td>${a}</td><td class="num">${b}</td></tr>`).join('')}</tbody></table></div>
+      <span class="hint">Примерно, без горки.</span></div>`;
+  if (S.ref==='oven') body = `<div class="card"><h3>Сколько запекать</h3><div class="tbl-wrap"><table>
+      <thead><tr><th>Продукт</th><th>Темп.</th><th>Время</th></tr></thead>
+      <tbody>${OVEN.map(([a,b,c,d])=>`<tr><td>${a}${d?`<br><span class="hint">${d}</span>`:''}</td><td class="num">${b}</td><td class="num">${c}</td></tr>`).join('')}</tbody></table></div>
+      <span class="hint">Для духовки с конвекцией температуру можно снизить на 20 °C.</span></div>`;
+  if (S.ref==='spice') body = `<div class="card"><h3>Какие приправы к чему</h3>${SPICE.map(([a,b])=>`<div class="spice"><b>${a}</b><span>${b}</span></div>`).join('')}</div>`;
+  if (S.ref==='tips') body = `<div class="sec-h"><span class="hint">${S.tips.length} ${plural(S.tips.length,['совет','совета','советов'])}</span><button class="btn small primary" data-a="newtip">Добавить совет</button></div>
+      <div class="list">${S.tips.length ? S.tips.map((t,i)=>`<div class="tip"><div><small>${esc(t.cat)}</small>${esc(t.t)}</div><button class="x" data-a="tipdel" data-v="${i}" aria-label="Удалить совет">×</button></div>`).join('') : '<div class="empty">Советов пока нет.</div>'}</div>`;
+  return `<div class="sec"><div class="chips">${tabs.map(([k,l])=>`<button class="chip" data-a="ref" data-v="${k}" aria-pressed="${S.ref===k}">${l}</button>`).join('')}</div>${body}</div>`;
+}
+function calc(){
+  const val = parseFloat(($('#cv-val')||{}).value)||0, key = ($('#cv-unit')||{}).value, u = UNITS[key];
+  const out = $('#cv-res'); if (!out) return;
+  const n = x => (Math.abs(x)>=100 ? Math.round(x) : Math.round(x*10)/10).toLocaleString('ru-RU');
+  let items = [];
+  if (u.k==='m'){ const g = val*u.f; items = [['g','г'],['kg','кг'],['lb','фунтов'],['oz','унций']].filter(([k])=>k!==key).map(([k,l])=>[n(g/UNITS[k].f),l]); }
+  if (u.k==='v'){ const ml = val*u.f; items = [['ml','мл'],['cup','стакана 200 мл'],['cupus','cup США'],['tbsp','ст. ложек'],['tsp','ч. ложек']].filter(([k])=>k!==key).map(([k,l])=>[n(ml/UNITS[k].f),l]); }
+  if (u.k==='t'){ items = key==='c' ? [[n(val*9/5+32),'°F']] : [[n((val-32)*5/9),'°C']]; }
+  out.innerHTML = items.map(([a,b])=>`<div><b>${a}</b><span>${b}</span></div>`).join('');
+  const a=parseFloat($('#pr-a').value)||0, b=parseFloat($('#pr-b').value)||0, q=parseFloat($('#pr-q').value)||0;
+  const k = a ? b/a : 0;
+  $('#pr-r').textContent = n(q*k); $('#pr-k').textContent = '× '+n(k);
+}
+
+/* ---------- shopping ---------- */
+function shopHTML(){
+  const left = S.shop.filter(s=>!s.done).length;
+  return `<div class="sec">
+    <div class="sec-h"><h2>Список покупок</h2><span class="hint">осталось купить: ${left}</span></div>
+    <form class="add-line" id="shop-form"><input id="shop-in" class="field" placeholder="Добавить продукт" aria-label="Новый продукт"><button class="btn primary" type="submit">Добавить</button></form>
+    ${S.shop.length ? `<ul class="shop">${S.shop.map((s,i)=>`<li class="${s.done?'done':''}"><input type="checkbox" id="sh-${i}" data-a="shopchk" data-v="${i}" ${s.done?'checked':''}><label for="sh-${i}"><span>${esc(s.t)}</span>${s.from?`<small>для: ${esc(s.from)}</small>`:''}</label></li>`).join('')}</ul>` : '<div class="empty">Список пуст. Откройте рецепт и нажмите «В покупки».</div>'}
+    <div class="btn-row">
+      ${S.shop.some(s=>s.done)?'<button class="btn ghost" data-a="shopclear">Убрать купленное</button>':''}
+      ${S.shop.length?'<button class="btn ghost" data-a="shopshare">Отправить список</button>':''}
+    </div>
+  </div>`;
+}
+
+/* ---------- recipe panel ---------- */
+function openRecipe(id){ S.open=id; S.serv=byId(id).serv; S.showVid=false; renderDetail(); const d=$('#detail'); d.hidden=false; d.scrollTop=0; }
+function closeRecipe(){ $('#detail').hidden=true; S.open=null; render(); }
+function renderDetail(){
+  const r = byId(S.open); if (!r) return;
+  const k = S.serv / r.serv;
+  const cookedInfo = r.cooked ? `<span>Готовил <b>${r.cooked}</b> ${times(r.cooked)}${r.last?`, последний раз ${esc(fmtDate(r.last))}`:''}</span>` : '<span>Ещё не готовил</span>';
+  $('#detail').innerHTML = `
+  <div class="pbar pin" style="display:flex"><button class="back" data-a="close"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 6-6 6 6 6"/></svg>Назад</button>
+    <div class="btn-row">${r.later ? '' : `<button class="btn small ghost" data-a="freq">${r.freq?'Убрать из частых':'В частые'}</button>`}<button class="btn small ghost" data-a="edit">Изменить</button></div></div>
+  <div class="pin" style="padding-top:16px">
+    <div class="hero-ph ph ${warm(r)?'warm':''}">${esc((r.title||'?')[0])}</div>
+    <div style="display:grid;gap:8px"><h1 style="font-size:24px">${esc(r.title)}</h1>
+      <div class="meta">${r.time&&r.time!=='—'?`<span><b>${esc(r.time)}</b></span>`:''}<span>${esc(r.cat)}</span>${r.later?`<span>${esc(r.source||'На потом')}</span>`:cookedInfo}</div></div>
+    <div class="btn-row">
+      ${r.steps.length?`<button class="btn primary" data-a="cookstart" style="flex:1 1 200px">Начать готовить</button>`:''}
+      ${r.ings.length?`<button class="btn" data-a="toshop" style="flex:1 1 140px">В покупки</button>`:''}
+    </div>
+    ${r.later ? `<button class="btn ghost" data-a="promote">Приготовил, перенести в «Мои рецепты»</button>` : ''}
+    ${r.url ? `<a class="link-row" href="${esc(r.url)}" target="_blank" rel="noopener"><span class="play"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></span><span>Открыть рецепт на сайте<small>${esc(r.url)}</small></span></a>` : ''}
+    ${r.video ? `<a class="link-row" href="${esc(r.video.url)}" target="_blank" rel="noopener"><span class="play"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M7 4v16l13-8z"/></svg></span><span>Смотреть видео<small>${esc(r.video.label)}</small></span></a>`
+      : (S.showVid ? `<div class="add-line"><input id="vid-url" class="field" placeholder="Ссылка на Google Диск или YouTube" inputmode="url"><button class="btn primary" data-a="vidsave">Сохранить</button></div>`
+        : `<button class="btn ghost" data-a="vidadd">Добавить ссылку на видео</button>`)}
+    ${r.ings.length ? `<div class="card"><div class="sec-h" style="flex-wrap:wrap"><h3>Ингредиенты</h3>
+      <div class="stepper"><button data-a="serv" data-v="-1" aria-label="Меньше порций">−</button><output>${S.serv} ${porc(S.serv)}</output><button data-a="serv" data-v="1" aria-label="Больше порций">+</button></div></div>
+      <ul class="ings">${r.ings.map((g,i)=>{const key=r.id+'-'+i;return `<li><label><input type="checkbox" data-a="chk" data-v="${key}" ${S.checked[key]?'checked':''}><span>${esc(g.n)}</span><span class="q">${esc(ingText(g,k))}</span></label></li>`}).join('')}</ul>
+    </div>` : ''}
+    ${r.steps.length ? `<div class="card"><h3>Приготовление</h3>
+      <ol class="steps">${r.steps.map(s=>`<li><div>${esc(s.t)}${s.min?`<br><span class="tmr">таймер: ${s.min} мин</span>`:''}</div></li>`).join('')}</ol></div>` : ''}
+    <div class="card"><h3>Мои заметки</h3>
+      <textarea id="note-${r.id}" data-a="note" placeholder="Что поменять в следующий раз, с чем подавать…">${esc(r.note)}</textarea>
+      <span class="hint">Сохраняется само.</span></div>
+    <button class="btn danger" data-a="delete">Удалить рецепт</button>
+  </div>`;
+}
+
+/* ---------- cooking mode ---------- */
+let T = {left:0, end:0, iv:null}, lock=null;
+function renderCook(){
+  const r = byId(S.cook.id), i = S.cook.i, s = r.steps[i], last = i===r.steps.length-1;
+  $('#cook').innerHTML = `
+    <div class="cook-top"><b>${esc(r.title)}</b><button class="btn small ghost" data-a="cookclose">Закрыть</button></div>
+    <div class="cook-prog">${r.steps.map((_,j)=>`<span class="${j<=i?'on':''}"></span>`).join('')}</div>
+    <div class="cook-body">
+      <div class="cook-n">Шаг ${i+1} из ${r.steps.length}</div>
+      <div class="cook-t">${esc(s.t)}</div>
+      ${s.min?`<div class="timer"><output id="tmr">${mmss(T.iv?T.left:s.min*60)}</output><button class="btn" data-a="timer" data-v="${s.min}">${T.iv?'Сбросить таймер':`Запустить таймер на ${s.min} мин`}</button></div>`:''}
+    </div>
+    <div class="cook-nav"><button class="btn" data-a="cookprev" ${i===0?'disabled style="opacity:.4"':''}>Назад</button>
+      <button class="btn primary" data-a="${last?'cookdone':'cooknext'}">${last?'Готово!':'Следующий шаг'}</button></div>`;
+}
+const mmss = s => `${String(Math.floor(s/60)).padStart(2,'0')}:${String(s%60).padStart(2,'0')}`;
+function stopTimer(){ clearInterval(T.iv); T.iv=null; }
+function beep(){
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.4,0.8].forEach(t=>{ const o=ctx.createOscillator(), g=ctx.createGain(); o.frequency.value=880; o.connect(g); g.connect(ctx.destination); g.gain.setValueAtTime(.25,ctx.currentTime+t); g.gain.exponentialRampToValueAtTime(.001,ctx.currentTime+t+.3); o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+.3); });
+  }catch(_){}
+}
+function tick(){
+  T.left = Math.max(0, Math.round((T.end - Date.now())/1000));
+  const o=$('#tmr'); if(o) o.textContent=mmss(T.left);
+  if (T.left<=0){ stopTimer(); toast('Время вышло!'); beep(); try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300]);}catch(_){} if(S.cook) renderCook(); }
+}
+function wake(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{}); }catch(_){} }
+document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible' && S.cook) { wake(); if (T.iv) tick(); } });
+
+/* ---------- add / edit sheet ---------- */
+const SAMPLE = `Блины на молоке
+Ингредиенты:
+- Молоко — 500 мл
+- Яйца — 2 шт
+- Мука — 200 г
+- Сахар — 1 ст.л.
+- Соль — щепотка
+Приготовление:
+1. Взбить яйца с сахаром и солью.
+2. Добавить половину молока и муку, размешать без комков.
+3. Влить остальное молоко и дать тесту постоять 15 минут.
+4. Жарить на горячей сковороде по 1 минуте с каждой стороны.`;
+function recipeToText(r){
+  const ing = r.ings.map(g => `- ${g.n}${g.q!=null ? ' — '+fmtQ(g.q,1)+(g.u?' '+g.u:'') : (g.u?' — '+g.u:'')}`);
+  const st = r.steps.map((s,i) => { let t=s.t; if (s.min && !/\d+\s*мин/i.test(t)) t += ` (${s.min} мин)`; return `${i+1}. ${t}`; });
+  return [r.title, 'Ингредиенты:', ...ing, 'Приготовление:', ...st].join('\n');
+}
+const ico = p => `<i><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${p}</svg></i>`;
+function sheetHTML(){
+  const grip = '<div class="grip"></div>';
+  const back = '<button class="back" data-a="sheetmenu"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 6-6 6 6 6"/></svg>Назад</button>';
+  const dest = `<div class="seg"><button data-a="dest" data-v="mine" aria-pressed="${S.dest==='mine'}">В мои рецепты</button><button data-a="dest" data-v="later" aria-pressed="${S.dest==='later'}">На потом</button></div>`;
+  switch(S.sheet){
+    case 'menu': return `${grip}<h2 style="font-size:18px">Добавить</h2>
+      <button class="opt" data-a="sheet" data-v="paste">${ico('<rect x="8" y="3" width="8" height="4" rx="1"/><path d="M16 5h2a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h2"/>')}<span><b>Вставить или написать рецепт</b><span>Скопировали рецепт где угодно, вставляете сюда, книга сама разложит его по полям</span></span></button>
+      <button class="opt" data-a="sheet" data-v="link">${ico('<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>')}<span><b>Сохранить ссылку</b><span>Рецепт с сайта или видео отложить «на потом»</span></span></button>
+      <button class="opt" data-a="newtip">${ico('<path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>')}<span><b>Совет в справочник</b><span>Короткая заметка, которая пригодится потом</span></span></button>`;
+    case 'paste': {
+      const r = S.editing ? byId(S.editing) : null;
+      const txt = r ? recipeToText(r) : '';
+      const cat = r ? r.cat : 'Основное', time = r && r.time!=='—' ? r.time : '', serv = r ? r.serv : 4;
+      return `${grip}${r?'':back}<h2 style="font-size:18px">${r?'Изменить рецепт':'Новый рецепт'}</h2>
+      <textarea id="paste-txt" style="min-height:260px" aria-label="Текст рецепта" placeholder="${esc(SAMPLE)}">${esc(txt)}</textarea>
+      <span class="hint">Первая строка станет названием. Дальше «Ингредиенты:» (по строке на продукт, «Мука — 200 г») и «Приготовление:» (по шагу на строку). Если в шаге есть «15 минут», появится таймер.</span>
+      <div class="fields3">
+        <label class="hint">Раздел<select id="f-cat" class="field">${CAT_LIST.map(c=>`<option ${c===cat?'selected':''}>${c}</option>`).join('')}</select></label>
+        <label class="hint">Время<input id="f-time" class="field" placeholder="30 мин" value="${esc(time)}"></label>
+        <label class="hint">Порций<input id="f-serv" class="field" type="number" inputmode="numeric" min="1" value="${serv}"></label>
+      </div>
+      ${r?'':dest}
+      <div class="btn-row"><button class="btn primary" data-a="parse" style="flex:1">Сохранить</button>${r?'<button class="btn ghost" data-a="sheetclose">Отмена</button>':''}</div>`;
+    }
+    case 'link': return `${grip}${back}<h2 style="font-size:18px">Сохранить ссылку</h2>
+      <input id="link-title" class="field" placeholder="Название, например «Пицца как в Неаполе»" aria-label="Название">
+      <input id="link-in" class="field" placeholder="https://…" inputmode="url" aria-label="Ссылка">
+      <button class="btn primary" data-a="linkgo">Сохранить «на потом»</button>
+      <span class="hint">Ссылка на YouTube или Google Диск сохранится как видео. Потом можно нажать «Изменить» и вписать ингредиенты и шаги.</span>`;
+    case 'tip': return `${grip}<h2 style="font-size:18px">Новый совет</h2>
+      <input id="tip-cat" class="field" placeholder="Тема, например «Выпечка»" aria-label="Тема">
+      <textarea id="tip-txt" placeholder="Например: тесто для пельменей не рвётся, если добавить ложку масла" aria-label="Совет"></textarea>
+      <button class="btn primary" data-a="tipsave">Сохранить</button>`;
+    case 'backup': {
+      const n = S.recipes.length;
+      return `${grip}<h2 style="font-size:18px">Резервная копия</h2>
+      <p style="margin:0">Все рецепты (${n}) хранятся только в этом телефоне. Время от времени сохраняйте копию в файл, например на Google Диск или себе в Telegram. Из этого файла книгу можно восстановить на новом телефоне или перенести на планшет.</p>
+      <button class="opt" data-a="export">${ico('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>')}<span><b>Сохранить копию</b><span>Файл со всеми рецептами, советами и списком покупок</span></span></button>
+      <button class="opt" data-a="import">${ico('<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/>')}<span><b>Восстановить из копии</b><span>Заменит всё, что сейчас в книге</span></span></button>
+      <button class="opt" data-a="sheet" data-v="install">${ico('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>')}<span><b>Как поставить на главный экран</b><span>Чтобы открывалось как обычное приложение</span></span></button>`;
+    }
+    case 'install': return `${grip}<button class="back" data-a="sheet" data-v="backup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 6-6 6 6 6"/></svg>Назад</button>
+      <h2 style="font-size:18px">Значок на главном экране</h2>
+      <b>Android (Chrome)</b>
+      <ol class="how"><li>Откройте эту страницу в Chrome.</li><li>Нажмите ⋮ в правом верхнем углу.</li><li>Выберите «Установить приложение» или «Добавить на главный экран».</li></ol>
+      <b>iPhone (Safari)</b>
+      <ol class="how"><li>Откройте эту страницу в Safari.</li><li>Нажмите кнопку «Поделиться» внизу.</li><li>Выберите «На экран “Домой”».</li></ol>
+      <span class="hint">После этого книга работает и без интернета.</span>`;
+  }
+}
+function openSheet(k){ S.sheet=k; $('#sheet').innerHTML=sheetHTML(); $('#sheetwrap').hidden=false; $('#sheet').scrollTop=0; }
+function closeSheet(){ S.sheet=null; S.editing=null; $('#sheetwrap').hidden=true; }
+
+function parseIng(l){
+  l = l.replace(/^[-•*–—]\s*/,'');
+  let m = l.match(/^(.+?)\s*[—–-]\s*([\d.,]+)\s*(.*)$/);
+  if (m && !isNaN(parseFloat(m[2].replace(',','.')))) return I(m[1].trim(), parseFloat(m[2].replace(',','.')), m[3].trim());
+  m = l.match(/^(.+?)\s*[—–:-]\s*(.+)$/);
+  if (m) return I(m[1].trim(), null, m[2].trim());
+  return I(l, null, '');
+}
+function parseText(text){
+  const lines = text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
+  const title = (lines.shift() || 'Новый рецепт').replace(/^#+\s*/,'');
+  let mode='ing'; const ings=[], steps=[];
+  for (const l of lines){
+    const low=l.toLowerCase();
+    if (/^(ингредиент|продукты|состав)/.test(low)) { mode='ing'; continue; }
+    if (/^(приготовление|способ|как готовить|шаги|рецепт:)/.test(low)) { mode='step'; continue; }
+    if (mode==='ing' && /^\d+[.)]\s/.test(l)) mode='step';
+    if (mode==='ing') ings.push(parseIng(l));
+    else { const mm=l.match(/(\d+)\s*мин/i); steps.push(St(l.replace(/^\d+[.)]\s*/,''), mm?+mm[1]:null)); }
+  }
+  return {title, ings, steps};
+}
+function videoLabel(u){ return /youtu/.test(u)?'Видео на YouTube':/drive\.google/.test(u)?'Видео на Google Диске':/rutube|vk\.com|vkvideo/.test(u)?'Видео по ссылке':'Видео по ссылке'; }
+const isVideo = u => /youtu|drive\.google|rutube|vkvideo|vk\.com\/video/.test(u);
+
+/* ---------- backup ---------- */
+async function doExport(){
+  const json = JSON.stringify(dataObj(), null, 1);
+  const name = `recepty-${new Date().toISOString().slice(0,10)}.json`;
+  const file = new File([json], name, {type:'application/json'});
+  if (navigator.canShare && navigator.canShare({files:[file]})) {
+    try { await navigator.share({files:[file], title:'Книга рецептов: копия'}); toast('Копия готова'); return; }
+    catch(e){ if (e && e.name==='AbortError') return; }
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(()=>{URL.revokeObjectURL(a.href); a.remove();}, 1000);
+  toast('Файл копии сохранён в «Загрузки»');
+}
+$('#importfile').addEventListener('change', async e => {
+  const f = e.target.files[0]; e.target.value=''; if (!f) return;
+  try {
+    const d = JSON.parse(await f.text());
+    if (!d || !Array.isArray(d.recipes)) throw 0;
+    if (!confirm(`В копии ${d.recipes.length} ${plural(d.recipes.length,['рецепт','рецепта','рецептов'])}. Заменить ими всё, что сейчас в книге?`)) return;
+    applyData(d); save(); closeSheet(); S.tab='mine'; render(); syncGuard(); toast('Книга восстановлена из копии');
+  } catch(_) { toast('Этот файл не похож на копию книги рецептов'); }
+});
+
+/* ---------- events ---------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-a]'); if (!el) {
+    if (e.target.id==='sheetwrap') closeSheet();
+    return;
+  }
+  const a = el.dataset.a, v = el.dataset.v, r = byId(S.open);
+  switch(a){
+    case 'tab': S.tab=v; render(); window.scrollTo(0,0); break;
+    case 'cat': S.cat=v; document.querySelectorAll('#cats .chip').forEach(c=>c.setAttribute('aria-pressed', c.dataset.v===v)); renderList(); break;
+    case 'ref': S.ref=v; render(); break;
+    case 'open': openRecipe(+v); break;
+    case 'close': closeRecipe(); break;
+    case 'serv': S.serv=Math.max(1,S.serv+(+v)); renderDetail(); break;
+    case 'freq': r.freq=!r.freq; save(); renderDetail(); toast(r.freq?'Добавлено в «Готовлю чаще всего»':'Убрано из частых'); break;
+    case 'promote': r.later=false; r.cooked=(r.cooked||0)+1; r.last=new Date().toISOString(); save(); renderDetail(); toast('Перенесено в «Мои рецепты»'); break;
+    case 'toshop': { const k=S.serv/r.serv; let n=0; r.ings.forEach(g=>{const q=ingText(g,k); const t=g.n+(g.q!=null&&q?' — '+q:''); if(!S.shop.some(s=>s.t===t)){S.shop.unshift({t,from:r.title,done:false});n++;}}); save(); toast(n?`В список покупок добавлено: ${n}`:'Всё уже в списке'); break; }
+    case 'vidadd': S.showVid=true; renderDetail(); setTimeout(()=>$('#vid-url')&&$('#vid-url').focus(),0); break;
+    case 'vidsave': { const u=$('#vid-url').value.trim(); if(!/^https?:\/\//.test(u)){toast('Вставьте ссылку, которая начинается с https://');break;} r.video={label:videoLabel(u),url:u}; save(); renderDetail(); toast('Ссылка на видео сохранена'); break; }
+    case 'edit': S.editing=r.id; openSheet('paste'); break;
+    case 'delete': if (confirm(`Удалить рецепт «${r.title}»? Отменить будет нельзя.`)) { S.recipes=S.recipes.filter(x=>x!==r); save(); closeRecipe(); toast('Рецепт удалён'); } break;
+    case 'cookstart': S.cook={id:r.id,i:0}; stopTimer(); renderCook(); $('#cook').hidden=false; wake(); break;
+    case 'cookclose': $('#cook').hidden=true; stopTimer(); S.cook=null; try{lock&&lock.release();}catch(_){} break;
+    case 'cooknext': S.cook.i++; stopTimer(); renderCook(); break;
+    case 'cookprev': if(S.cook.i>0){S.cook.i--; stopTimer(); renderCook();} break;
+    case 'cookdone': { const cr=byId(S.cook.id); if(!cr.later){cr.cooked=(cr.cooked||0)+1; cr.last=new Date().toISOString(); save();} $('#cook').hidden=true; stopTimer(); S.cook=null; try{lock&&lock.release();}catch(_){} renderDetail(); toast('Приятного аппетита! Записал, что вы готовили это сегодня.'); break; }
+    case 'timer': if (T.iv){ stopTimer(); renderCook(); } else { T.end=Date.now()+(+v)*60000; T.left=(+v)*60; T.iv=setInterval(tick,500); renderCook(); } break;
+    case 'add': S.editing=null; openSheet('menu'); break;
+    case 'sheet': openSheet(v); break;
+    case 'sheetmenu': openSheet('menu'); break;
+    case 'sheetclose': closeSheet(); break;
+    case 'dest': S.dest=v; el.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b===el)); break;
+    case 'parse': {
+      const txt=$('#paste-txt').value.trim(); if(!txt){toast('Вставьте или напишите текст рецепта');break;}
+      const p=parseText(txt), cat=$('#f-cat').value, time=$('#f-time').value.trim()||'—', serv=Math.max(1,parseInt($('#f-serv').value)||1);
+      if (S.editing) {
+        const er=byId(S.editing); Object.assign(er,{title:p.title,ings:p.ings,steps:p.steps,cat,time,serv});
+        save(); closeSheet(); openRecipe(er.id); toast('Изменения сохранены');
+      } else {
+        const nr={id:++S.uid,title:p.title,cat,time,serv,freq:false,later:S.dest==='later',cooked:0,last:'',ings:p.ings,steps:p.steps,note:'',video:null,source:''};
+        S.recipes.push(nr); save(); closeSheet(); S.tab=nr.later?'later':'mine'; render(); openRecipe(nr.id); toast('Рецепт сохранён. Проверьте ингредиенты.');
+      }
+      break; }
+    case 'linkgo': {
+      const u=$('#link-in').value.trim(); if(!/^https?:\/\//.test(u)){toast('Вставьте ссылку, которая начинается с https://');break;}
+      let title=$('#link-title').value.trim(); if(!title){ try{title=new URL(u).hostname.replace(/^www\./,'');}catch(_){title='Рецепт по ссылке';} }
+      const vid=isVideo(u);
+      const nr={id:++S.uid,title,cat:'Другое',time:'—',serv:4,freq:false,later:true,cooked:0,last:'',ings:[],steps:[],note:'',video:vid?{label:videoLabel(u),url:u}:null,url:vid?'':u,source:'Сохранено по ссылке'};
+      S.recipes.push(nr); save(); closeSheet(); S.tab='later'; render(); toast('Сохранено в «На потом»'); break; }
+    case 'newtip': openSheet('tip'); break;
+    case 'tipsave': { const t=$('#tip-txt').value.trim(); if(!t){toast('Напишите текст совета');break;} S.tips.unshift({cat:$('#tip-cat').value.trim()||'Разное',t}); save(); closeSheet(); S.tab='ref'; S.ref='tips'; render(); toast('Совет сохранён'); break; }
+    case 'tipdel': if (confirm('Удалить этот совет?')) { S.tips.splice(+v,1); save(); render(); } break;
+    case 'shopclear': S.shop=S.shop.filter(s=>!s.done); save(); render(); break;
+    case 'shopshare': {
+      const text = 'Купить:\n' + S.shop.filter(s=>!s.done).map(s=>'• '+s.t).join('\n');
+      if (navigator.share) navigator.share({text}).catch(()=>{});
+      else if (navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast('Список скопирован'),()=>{});
+      break; }
+    case 'export': doExport(); break;
+    case 'import': $('#importfile').click(); break;
+  }
+});
+document.addEventListener('change', e => {
+  const a = e.target.dataset.a;
+  if (a==='chk') S.checked[e.target.dataset.v]=e.target.checked;
+  if (a==='shopchk') { S.shop[+e.target.dataset.v].done=e.target.checked; save(); render(); }
+  if (e.target.id==='cv-unit') calc();
+});
+document.addEventListener('input', e => {
+  if (e.target.id==='search') { S.q=e.target.value; renderList(); }
+  if (e.target.dataset.a==='note') { byId(S.open).note=e.target.value; save(); }
+  if (['cv-val','pr-a','pr-b','pr-q'].includes(e.target.id)) calc();
+});
+document.addEventListener('submit', e => {
+  if (e.target.id==='shop-form'){ e.preventDefault(); const t=$('#shop-in').value.trim(); if(t){ S.shop.unshift({t,from:'',done:false}); save(); render(); $('#shop-in').focus(); } }
+});
+document.addEventListener('keydown', e => {
+  if (e.key!=='Escape') return;
+  if (!$('#cook').hidden) { $('#cook').hidden=true; stopTimer(); S.cook=null; }
+  else if (!$('#sheetwrap').hidden) closeSheet();
+  else if (!$('#detail').hidden) closeRecipe();
+});
+
+/* ---------- Android back button closes the top layer ---------- */
+let guard=false, ignorePop=false;
+const anyOpen = () => !$('#cook').hidden || !$('#sheetwrap').hidden || !$('#detail').hidden;
+function syncGuard(){
+  const open = anyOpen();
+  if (open && !guard){ history.pushState({g:1},''); guard=true; }
+  else if (!open && guard){ guard=false; ignorePop=true; history.back(); }
+}
+window.addEventListener('popstate', () => {
+  if (ignorePop){ ignorePop=false; return; }
+  guard=false;
+  if (!$('#cook').hidden) { $('#cook').hidden=true; stopTimer(); S.cook=null; try{lock&&lock.release();}catch(_){} }
+  else if (!$('#sheetwrap').hidden) closeSheet();
+  else if (!$('#detail').hidden) closeRecipe();
+  syncGuard();
+});
+document.addEventListener('click', () => setTimeout(syncGuard,0));
+document.addEventListener('keydown', e => { if (e.key==='Escape') setTimeout(syncGuard,0); });
+
+load();
+render();
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body>
+</html>
