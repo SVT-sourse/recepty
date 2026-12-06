@@ -13,8 +13,7 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Рецепты">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Unbounded:wght@500;600&display=swap">
+<link rel="stylesheet" href="fonts/fonts.css">
 <style>
 :root{
   --bg:#F3F6F1; --surface:#FFFFFF; --ink:#1B241F; --muted:#5B6961; --line:#D9E1D8;
@@ -575,11 +574,13 @@ function sheetHTML(){
       <p style="margin:0">Все рецепты (${n}) хранятся только в этом телефоне. Время от времени сохраняйте копию в файл, например на Google Диск или себе в Telegram. Из этого файла книгу можно восстановить на новом телефоне или перенести на планшет.</p>
       <button class="opt" data-a="export">${ico('<path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/>')}<span><b>Сохранить копию</b><span>Файл со всеми рецептами, советами и списком покупок</span></span></button>
       <button class="opt" data-a="import">${ico('<path d="M12 15V3"/><path d="m7 8 5-5 5 5"/><path d="M5 21h14"/>')}<span><b>Восстановить из копии</b><span>Заменит всё, что сейчас в книге</span></span></button>
-      <button class="opt" data-a="sheet" data-v="install">${ico('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>')}<span><b>Как поставить на главный экран</b><span>Чтобы открывалось как обычное приложение</span></span></button>`;
+      ${window.Android?'':`<button class="opt" data-a="sheet" data-v="install">${ico('<rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/>')}<span><b>Как поставить на телефон</b><span>Чтобы открывалось как обычное приложение</span></span></button>`}`;
     }
     case 'install': return `${grip}<button class="back" data-a="sheet" data-v="backup"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="m15 6-6 6 6 6"/></svg>Назад</button>
-      <h2 style="font-size:18px">Значок на главном экране</h2>
-      <b>Android (Chrome)</b>
+      <h2 style="font-size:18px">Приложение на телефон</h2>
+      <b>Android: приложение (APK)</b>
+      <ol class="how"><li>На телефоне откройте ссылку <a href="https://github.com/SVT-sourse/recepty/releases/latest/download/recepty.apk">github.com/SVT-sourse/recepty/releases/latest/download/recepty.apk</a></li><li>Откройте скачанный файл recepty.apk и нажмите «Установить». Если телефон спросит, разрешите установку из этого источника.</li></ol>
+      <b>Android: значок из Chrome</b>
       <ol class="how"><li>Откройте эту страницу в Chrome.</li><li>Нажмите ⋮ в правом верхнем углу.</li><li>Выберите «Установить приложение» или «Добавить на главный экран».</li></ol>
       <b>iPhone (Safari)</b>
       <ol class="how"><li>Откройте эту страницу в Safari.</li><li>Нажмите кнопку «Поделиться» внизу.</li><li>Выберите «На экран “Домой”».</li></ol>
@@ -794,7 +795,7 @@ document.addEventListener('keydown', e => { if (e.key==='Escape') setTimeout(syn
 load();
 render();
 { const q = new URLSearchParams(location.search); if (q.get('text')||q.get('url')) { const t=[q.get('text'),q.get('url')].filter(Boolean).join('\n'); history.replaceState(null,'',location.pathname); setTimeout(()=>window.receiveShared(t, q.get('title')),100); } }
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
+if (!window.Android && 'serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>

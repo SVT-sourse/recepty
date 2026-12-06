@@ -1,0 +1,51 @@
+name: Сборка APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Положить приложение внутрь APK
+        run: |
+          mkdir -p android/app/src/main/assets/fonts
+          cp index.html android/app/src/main/assets/
+          cp fonts/* android/app/src/main/assets/fonts/
+
+      - name: Собрать
+        run: gradle -p android assembleRelease --no-daemon --stacktrace 2>&1 | tee build.log; test ${PIPESTATUS[0]} -eq 0
+
+      - name: Выложить в «Релизы»
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp android/app/build/outputs/apk/release/app-release.apk recepty.apk
+          TAG="v1.0.${{ github.run_number }}"
+          gh release create "$TAG" recepty.apk --latest --title "Мои рецепты $TAG" \
+            --notes "Скачайте recepty.apk на телефоне и установите. Рецепты при обновлении сохраняются."
+
+      - name: Записать ошибку сборки
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          touch build.log
+          { grep -n -E "error|FAIL|What went wrong|Exception" build.log | head -60; echo ----; tail -80 build.log; } > err.txt
+          gh release create "build-failed-${{ github.run_number }}" --prerelease --title "Ошибка сборки ${{ github.run_number }}" --notes-file err.txt
