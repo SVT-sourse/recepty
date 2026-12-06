@@ -134,6 +134,9 @@ textarea{min-height:96px;resize:vertical}
 .ask p{margin:0;font-size:17px;font-weight:600}
 .ask .btn-row{justify-content:flex-end}
 .ask .btn.primary.danger{background:var(--danger);color:#fff;border:0}
+.mode{display:flex;gap:12px;align-items:center;padding:14px 16px;border-radius:var(--r);background:var(--saffron-soft);color:var(--ink);font-weight:700;font-size:17px}
+.mode svg{color:var(--saffron);flex:none}
+.mode small{display:block;font-size:12.5px;font-weight:600;color:var(--saffron)}
 .grip{width:44px;height:5px;border-radius:9px;background:var(--line);justify-self:center}
 .opt{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);width:100%}
 .opt i{font-style:normal;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
@@ -185,6 +188,8 @@ td.num{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 .shop .done span{text-decoration:line-through;color:var(--muted)}
 .add-line{display:flex;gap:8px}
 .add-line input{flex:1}
+.btn.mic{padding:0 12px}
+.btn.mic.on{background:var(--saffron);color:#fff}
 
 .toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(160px + env(safe-area-inset-bottom,0px));z-index:90;background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:12px;font-weight:600;font-size:14.5px;max-width:calc(100% - 32px);box-shadow:0 8px 24px rgba(0,0,0,.25)}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .22s ease-out}.panel{animation:fade .18s ease-out}@keyframes up{from{transform:translateY(30px);opacity:.4}}@keyframes fade{from{opacity:.4}}}
@@ -227,36 +232,36 @@ const KEY = 'recipebook.v1';
 
 /* ---------- starter data (first launch only) ---------- */
 function starter(){
-  const R = (o) => Object.assign({freq:false,later:false,cooked:0,last:'',note:'',video:null,source:''}, o);
+  const R = (o) => Object.assign({mode:'',freq:false,later:false,cooked:0,last:'',note:'',video:null,source:''}, o);
   return {
   uid: 100,
   recipes:[
-    R({id:1,title:'Сырники',cat:'Завтрак',time:'25 мин',serv:2,freq:true,
+    R({id:1,title:'Сырники',cat:'Другое',time:'25 мин',serv:2,freq:true,
      ings:[I('Творог 5%',400,'г'),I('Яйцо',1,'шт'),I('Мука',3,'ст.л.'),I('Сахар',2,'ст.л.'),I('Соль',null,'щепотка')],
      steps:[St('Размять творог вилкой, добавить яйцо, сахар и соль.'),St('Всыпать муку, перемешать и слепить 8 сырников.'),St('Обвалять в муке и жарить на среднем огне по 4 минуты с каждой стороны.',4)],
      note:'Творог отжимать не нужно. Подаю со сметаной и вареньем.'}),
-    R({id:2,title:'Борщ',cat:'Супы',time:'2 ч',serv:6,freq:true,
+    R({id:2,title:'Борщ',cat:'Супы',time:'2 ч',serv:6,freq:true,mode:'Бульон 90 мин на слабом огне',
      ings:[I('Говядина на кости',600,'г'),I('Свёкла',2,'шт'),I('Капуста',300,'г'),I('Картофель',3,'шт'),I('Морковь',1,'шт'),I('Лук',1,'шт'),I('Томатная паста',2,'ст.л.'),I('Чеснок',2,'зубч.')],
      steps:[St('Сварить бульон из говядины, снимая пену. Около 90 минут.',90),St('Свёклу натереть и потушить с томатной пастой 15 минут.',15),St('Морковь и лук обжарить до мягкости.'),St('В бульон положить картофель, через 10 минут добавить капусту.',10),St('Заправить свёклой и зажаркой, варить 10 минут, в конце добавить чеснок.',10)],
      note:'Ложка уксуса в свёклу при тушении: цвет остаётся ярким.'}),
-    R({id:3,title:'Курица с рисом в духовке',cat:'Основное',time:'1 ч 10 мин',serv:4,freq:true,
+    R({id:3,title:'Курица с рисом в духовке',cat:'Мясо',time:'1 ч 10 мин',serv:4,freq:true,mode:'Духовка 190 °C · 40 мин под фольгой + 15 мин без',
      ings:[I('Куриные бёдра',8,'шт'),I('Рис длиннозёрный',1,'стак.'),I('Горячая вода',2,'стак.'),I('Паприка',1,'ч.л.'),I('Чеснок',3,'зубч.'),I('Соль',null,'по вкусу')],
      steps:[St('Натереть бёдра паприкой, чесноком и солью, оставить на 20 минут.',20),St('Промыть рис, выложить в форму и залить горячей водой.'),St('Сверху выложить бёдра кожей вверх, накрыть фольгой.'),St('Запекать 40 минут при 190 °C, затем снять фольгу и запекать ещё 15 минут.',40)],
      note:'В форму 30×20 помещается ровно 8 бёдер.'}),
-    R({id:4,title:'Овсянка с яблоком',cat:'Завтрак',time:'10 мин',serv:1,freq:true,
+    R({id:4,title:'Овсянка с яблоком',cat:'Каши',time:'10 мин',serv:1,freq:true,
      ings:[I('Овсяные хлопья',50,'г'),I('Молоко',200,'мл'),I('Яблоко',1,'шт'),I('Корица',0.5,'ч.л.'),I('Мёд',1,'ч.л.')],
      steps:[St('Довести молоко до кипения.'),St('Всыпать хлопья и варить 5 минут, помешивая.',5),St('Добавить тёртое яблоко, корицу и мёд.')]}),
-    R({id:5,title:'Гречка с грибами',cat:'Основное',time:'35 мин',serv:3,
+    R({id:5,title:'Гречка с грибами',cat:'Каши',time:'35 мин',serv:3,
      ings:[I('Гречка',200,'г'),I('Шампиньоны',300,'г'),I('Лук',1,'шт'),I('Сливочное масло',30,'г')],
      steps:[St('Отварить гречку 20 минут.',20),St('Обжарить лук и грибы на масле до золотистого цвета.'),St('Смешать с гречкой, накрыть и дать постоять 5 минут.',5)]}),
-    R({id:6,title:'Шакшука',cat:'Завтрак',time:'25 мин',serv:2,later:true,
+    R({id:6,title:'Шакшука',cat:'Овощи',time:'25 мин',serv:2,later:true,
      ings:[I('Яйца',4,'шт'),I('Помидоры',4,'шт'),I('Болгарский перец',1,'шт'),I('Лук',1,'шт'),I('Зира',0.5,'ч.л.')],
      steps:[St('Обжарить лук и перец.'),St('Добавить нарезанные помидоры и зиру, тушить 10 минут.',10),St('Сделать лунки, вбить яйца, накрыть крышкой на 5 минут.',5)],
      note:'Попробовать с фетой.'}),
     R({id:7,title:'Том ям',cat:'Супы',time:'40 мин',serv:4,later:true,
      ings:[I('Креветки',300,'г'),I('Паста том ям',2,'ст.л.'),I('Кокосовое молоко',400,'мл'),I('Шампиньоны',150,'г'),I('Лайм',1,'шт')],
      steps:[St('Довести до кипения 1 л воды с пастой том ям.'),St('Добавить грибы и варить 5 минут.',5),St('Влить кокосовое молоко, положить креветки на 3 минуты.',3),St('Выжать лайм, подавать с кинзой.')]}),
-    R({id:8,title:'Банановый хлеб',cat:'Выпечка',time:'1 ч 15 мин',serv:8,later:true,
+    R({id:8,title:'Банановый хлеб',cat:'Другое',time:'1 ч 15 мин',serv:8,later:true,mode:'Духовка 175 °C · 55 мин',
      ings:[I('Спелые бананы',3,'шт'),I('Мука',250,'г'),I('Сахар',100,'г'),I('Сливочное масло',80,'г'),I('Яйцо',2,'шт'),I('Сода',1,'ч.л.')],
      steps:[St('Размять бананы, смешать с растопленным маслом, сахаром и яйцами.'),St('Добавить муку с содой и перемешать.'),St('Выпекать 55 минут при 175 °C в форме для кекса.',55)]}),
   ],
@@ -282,6 +287,7 @@ function load(){
 }
 function applyData(d){
   S.recipes = d.recipes || []; S.shop = d.shop || []; S.tips = d.tips || [];
+  S.recipes.forEach(r => { if (!CAT_LIST.includes(r.cat)) r.cat = CAT_OLD[r.cat] || 'Другое'; if (r.mode==null) r.mode=''; });
   S.uid = Math.max(d.uid||100, ...S.recipes.map(r=>+r.id||0));
 }
 function dataObj(){ return {app:'recipebook', v:1, saved:new Date().toISOString(), uid:S.uid, recipes:S.recipes, shop:S.shop, tips:S.tips}; }
@@ -296,8 +302,9 @@ function save(){
 window.addEventListener('pagehide', () => { clearTimeout(saveTimer); try{ localStorage.setItem(KEY, JSON.stringify(dataObj())); }catch(_){} });
 if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(()=>{});
 
-const CAT_LIST = ['Завтрак','Супы','Основное','Салаты','Выпечка','Десерты','Напитки','Другое'];
-const warm = r => r.cat==='Завтрак' || r.cat==='Выпечка' || r.cat==='Десерты';
+const CAT_LIST = ['Овощи','Мясо','Каши','Супы','Другое'];
+const CAT_OLD = {'Завтрак':'Другое','Основное':'Мясо','Салаты':'Овощи','Выпечка':'Другое','Десерты':'Другое','Напитки':'Другое'};
+const warm = r => r.cat==='Каши' || r.cat==='Другое';
 const byId = id => S.recipes.find(r => r.id===id);
 
 function fmtQ(q, k){
@@ -351,7 +358,7 @@ function render(){
 
 function mineHTML(){
   const freq = S.recipes.filter(r => !r.later && r.freq);
-  const cats = ['Все', ...CAT_LIST.filter(c => S.recipes.some(r => !r.later && r.cat===c))];
+  const cats = ['Все', ...CAT_LIST.filter(c => c!=='Другое' || S.recipes.some(r => !r.later && r.cat===c))];
   if (!cats.includes(S.cat)) S.cat = 'Все';
   return `
   <label class="search"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
@@ -467,7 +474,8 @@ function shopHTML(){
   const left = S.shop.filter(s=>!s.done).length;
   return `<div class="sec">
     <div class="sec-h"><h2>Список покупок</h2><span class="hint">осталось купить: ${left}</span></div>
-    <form class="add-line" id="shop-form"><input id="shop-in" class="field" placeholder="Добавить продукт" aria-label="Новый продукт"><button class="btn primary" type="submit">Добавить</button></form>
+    <form class="add-line" id="shop-form"><input id="shop-in" class="field" placeholder="Добавить продукт" aria-label="Новый продукт">${canVoice()?'<button class="btn mic" type="button" id="micbtn" data-a="voice" aria-label="Надиктовать"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>':''}<button class="btn primary" type="submit">Добавить</button></form>
+    ${canVoice()?'<span class="hint">Нажмите микрофон и скажите несколько продуктов через «и» или паузу: «молоко, хлеб и яйца».</span>':''}
     ${S.shop.length ? `<ul class="shop">${S.shop.map((s,i)=>`<li class="${s.done?'done':''}"><input type="checkbox" id="sh-${i}" data-a="shopchk" data-v="${i}" ${s.done?'checked':''}><label for="sh-${i}"><span>${esc(s.t)}</span>${s.from?`<small>для: ${esc(s.from)}</small>`:''}</label></li>`).join('')}</ul>` : '<div class="empty">Список пуст. Откройте рецепт и нажмите «В покупки».</div>'}
     <div class="btn-row">
       ${S.shop.some(s=>s.done)?'<button class="btn ghost" data-a="shopclear">Убрать купленное</button>':''}
@@ -490,6 +498,7 @@ function renderDetail(){
     <div class="hero-ph ph ${warm(r)?'warm':''}">${esc((r.title||'?')[0])}</div>
     <div style="display:grid;gap:8px"><h1 style="font-size:24px">${esc(r.title)}</h1>
       <div class="meta">${r.time&&r.time!=='—'?`<span><b>${esc(r.time)}</b></span>`:''}<span>${esc(r.cat)}</span>${r.later?`<span>${esc(r.source||'На потом')}</span>`:cookedInfo}</div></div>
+    ${r.mode ? `<div class="mode"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 14.8V5a2 2 0 0 0-4 0v9.8a4 4 0 1 0 4 0z"/><path d="M12 9v7"/></svg><span><small>Температура и время</small>${esc(r.mode)}</span></div>` : ''}
     <div class="btn-row">
       ${r.steps.length?`<button class="btn primary" data-a="cookstart" style="flex:1 1 200px">Начать готовить</button>`:''}
       ${r.ings.length?`<button class="btn" data-a="toshop" style="flex:1 1 140px">В покупки</button>`:''}
@@ -540,7 +549,8 @@ function tick(){
   const o=$('#tmr'); if(o) o.textContent=mmss(T.left);
   if (T.left<=0){ stopTimer(); toast('Время вышло!'); beep(); try{navigator.vibrate&&navigator.vibrate([300,150,300,150,300]);}catch(_){} if(S.cook) renderCook(); }
 }
-function wake(){ try{ navigator.wakeLock && navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{}); }catch(_){} }
+function wake(){ if (window.Android && Android.keepScreen) { Android.keepScreen(true); return; } try{ navigator.wakeLock && navigator.wakeLock.request('screen').then(l=>lock=l).catch(()=>{}); }catch(_){} }
+function unwake(){ if (window.Android && Android.keepScreen) Android.keepScreen(false); try{lock&&lock.release();}catch(_){} }
 document.addEventListener('visibilitychange', () => { if (document.visibilityState==='visible' && S.cook) { wake(); if (T.iv) tick(); } });
 
 /* ---------- add / edit sheet ---------- */
@@ -574,15 +584,16 @@ function sheetHTML(){
     case 'paste': {
       const r = S.editing ? byId(S.editing) : null;
       const txt = r ? recipeToText(r) : '';
-      const cat = r ? r.cat : 'Основное', time = r && r.time!=='—' ? r.time : '', serv = r ? r.serv : 4;
+      const cat = r ? r.cat : (S.prefill && S.prefill.cat) || 'Мясо', time = r && r.time!=='—' ? r.time : '', serv = r ? r.serv : 4, mode = r ? r.mode||'' : '';
       return `${grip}${r?'':back}<h2 style="font-size:18px">${r?'Изменить рецепт':'Новый рецепт'}</h2>
-      <textarea id="paste-txt" style="min-height:260px" aria-label="Текст рецепта" placeholder="${esc(SAMPLE)}">${esc(txt)}</textarea>
-      <span class="hint">Первая строка станет названием. Дальше «Ингредиенты:» (по строке на продукт, «Мука — 200 г») и «Приготовление:» (по шагу на строку). Если в шаге есть «15 минут», появится таймер.</span>
+      <textarea id="paste-txt" style="min-height:260px" aria-label="Текст рецепта" placeholder="${esc(SAMPLE)}">${esc(txt || (S.prefill && S.prefill.text) || '')}</textarea>
+      <span class="hint">Первая строка станет названием. Дальше «Ингредиенты:» (по строке на продукт, «Мука — 200 г») и «Приготовление:» (по шагу на строку). Если в шаге есть «15 минут», появится таймер. Строки после «Заметки:» попадут в заметки.</span>
       <div class="fields3">
         <label class="hint">Раздел<select id="f-cat" class="field">${CAT_LIST.map(c=>`<option ${c===cat?'selected':''}>${c}</option>`).join('')}</select></label>
         <label class="hint">Время<input id="f-time" class="field" placeholder="30 мин" value="${esc(time)}"></label>
         <label class="hint">Порций<input id="f-serv" class="field" type="number" inputmode="numeric" min="1" value="${serv}"></label>
       </div>
+      <label class="hint" style="display:grid;gap:4px">Температура и время приготовления<input id="f-mode" class="field" placeholder="Например: духовка 190 °C, 40 мин" value="${esc(mode)}"></label>
       ${r?'':dest}
       <div class="btn-row"><button class="btn primary" data-a="parse" style="flex:1">Сохранить</button>${r?'<button class="btn ghost" data-a="sheetclose">Отмена</button>':''}</div>`;
     }
@@ -613,7 +624,7 @@ function sheetHTML(){
   }
 }
 function openSheet(k){ S.sheet=k; $('#sheet').innerHTML=sheetHTML(); $('#sheetwrap').hidden=false; $('#sheet').scrollTop=0; }
-function closeSheet(){ S.sheet=null; S.editing=null; $('#sheetwrap').hidden=true; }
+function closeSheet(){ S.sheet=null; S.editing=null; S.prefill=null; $('#sheetwrap').hidden=true; }
 
 function parseIng(l){
   l = l.replace(/^[-•*–—]\s*/,'');
@@ -626,24 +637,70 @@ function parseIng(l){
 function parseText(text){
   const lines = text.split(/\r?\n/).map(s=>s.trim()).filter(Boolean);
   const title = (lines.shift() || 'Новый рецепт').replace(/^#+\s*/,'');
-  let mode='ing'; const ings=[], steps=[];
+  let mode='ing'; const ings=[], steps=[], notes=[]; let cook='';
   for (const l of lines){
     const low=l.toLowerCase();
+    if (/^(заметк|примечани|советы?:|совет\b)/.test(low)) { mode='note'; const rest=l.replace(/^[^:]*:\s*/,''); if (rest!==l && rest) notes.push(rest); continue; }
+    if (/^(температура|режим|духовка|выпекать при)/.test(low) && /°|градус|мин|час/.test(low)) { cook = l.replace(/^(температура и время|температура|режим)\s*:?\s*/i,''); continue; }
+    if (mode==='note') { notes.push(l); continue; }
     if (/^(ингредиент|продукты|состав)/.test(low)) { mode='ing'; continue; }
     if (/^(приготовление|способ|как готовить|шаги|рецепт:)/.test(low)) { mode='step'; continue; }
     if (mode==='ing' && /^\d+[.)]\s/.test(l)) mode='step';
     if (mode==='ing') ings.push(parseIng(l));
     else { const mm=l.match(/(\d+)\s*мин/i); steps.push(St(l.replace(/^\d+[.)]\s*/,''), mm?+mm[1]:null)); }
   }
-  return {title, ings, steps};
+  return {title, ings, steps, note:notes.join('\n'), mode:cook};
 }
 function videoLabel(u){ return /youtu/.test(u)?'Видео на YouTube':/drive\.google/.test(u)?'Видео на Google Диске':/rutube|vk\.com|vkvideo/.test(u)?'Видео по ссылке':'Видео по ссылке'; }
-const isVideo = u => /youtu|drive\.google|rutube|vkvideo|vk\.com\/video/.test(u);
+const isVideo = u => /youtu|drive\.google|rutube|vkvideo|vk\.com\/video|tiktok|instagram\.com\/reel|dzen\.ru\/video/.test(u);
+function sourceOf(u){ return /tiktok/.test(u)?'Из TikTok':/t\.me|telegram/.test(u)?'Из Telegram':/youtu/.test(u)?'Из YouTube':/instagram/.test(u)?'Из Instagram':'Сохранено по ссылке'; }
+
+/* ---------- text or link shared from another app (TikTok, Telegram, browser) ---------- */
+window.receiveShared = function(text, subject){
+  text = String(text||'').trim(); subject = String(subject||'').trim();
+  const m = text.match(/https?:\/\/\S+/); const url = m ? m[0].replace(/[).,]+$/,'') : '';
+  const rest = text.replace(url,'').replace(/\n{3,}/g,'\n\n').trim();
+  const lines = rest.split(/\r?\n/).filter(l=>l.trim());
+  $('#detail').hidden = true; $('#cook').hidden = true; S.open = null; S.cook = null; stopTimer();
+  if (lines.length >= 3) {
+    S.prefill = {text: rest, url, source: url ? sourceOf(url) : 'Из Telegram'};
+    S.dest = 'later'; S.editing = null; openSheet('paste'); S.prefill = S.prefill;
+    toast('Проверьте рецепт и нажмите «Сохранить»');
+  } else {
+    const title = (subject || lines[0] || '').replace(/#\S+/g,'').replace(/\s+/g,' ').trim().slice(0,80);
+    openSheet('link'); S.prefill = {source: url ? sourceOf(url) : '', note: lines.length>1 ? lines.slice(1).join('\n') : ''};
+    $('#link-title').value = title; $('#link-in').value = url;
+    if (!url) toast('В том, чем поделились, нет ссылки');
+  }
+  setTimeout(syncGuard, 0);
+};
+
+/* ---------- voice input for the shopping list ---------- */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const canVoice = () => !!(window.Android && Android.voice) || !!SR;
+window.onVoice = function(text){
+  const items = String(text||'').split(/,|;|\n|\s+и\s+|\s+ещё\s+|\s+еще\s+/i).map(t=>t.trim()).filter(Boolean)
+    .map(t => t[0].toUpperCase()+t.slice(1));
+  if (!items.length) return;
+  items.reverse().forEach(t => { if (!S.shop.some(s=>s.t.toLowerCase()===t.toLowerCase() && !s.done)) S.shop.unshift({t,from:'',done:false}); });
+  save(); S.tab='shop'; render(); toast('Добавлено: '+items.length);
+};
+function startVoice(){
+  if (window.Android && Android.voice) { Android.voice(); return; }
+  if (!SR) return;
+  const r = new SR(); r.lang='ru-RU'; r.interimResults=false; r.maxAlternatives=1;
+  const b=$('#micbtn'); if (b) b.classList.add('on');
+  r.onresult = e => window.onVoice(e.results[0][0].transcript);
+  r.onerror = () => toast('Не расслышал, попробуйте ещё раз');
+  r.onend = () => { const b=$('#micbtn'); if (b) b.classList.remove('on'); };
+  try { r.start(); toast('Говорите, например: «молоко, хлеб и яйца»'); } catch(_){}
+}
 
 /* ---------- backup ---------- */
 async function doExport(){
   const json = JSON.stringify(dataObj(), null, 1);
   const name = `recepty-${new Date().toISOString().slice(0,10)}.json`;
+  if (window.Android && Android.shareFile) { Android.shareFile(name, json); return; }
   const file = new File([json], name, {type:'application/json'});
   if (navigator.canShare && navigator.canShare({files:[file]})) {
     try { await navigator.share({files:[file], title:'Книга рецептов: копия'}); toast('Копия готова'); return; }
@@ -685,10 +742,10 @@ document.addEventListener('click', e => {
     case 'edit': S.editing=r.id; openSheet('paste'); break;
     case 'delete': ask(`Удалить рецепт «${r.title}»? Отменить будет нельзя.`, 'Удалить', true).then(ok => { if (ok) { S.recipes=S.recipes.filter(x=>x!==r); save(); closeRecipe(); toast('Рецепт удалён'); } }); break;
     case 'cookstart': S.cook={id:r.id,i:0}; stopTimer(); renderCook(); $('#cook').hidden=false; wake(); break;
-    case 'cookclose': $('#cook').hidden=true; stopTimer(); S.cook=null; try{lock&&lock.release();}catch(_){} break;
+    case 'cookclose': $('#cook').hidden=true; stopTimer(); S.cook=null; unwake(); break;
     case 'cooknext': S.cook.i++; stopTimer(); renderCook(); break;
     case 'cookprev': if(S.cook.i>0){S.cook.i--; stopTimer(); renderCook();} break;
-    case 'cookdone': { const cr=byId(S.cook.id); if(!cr.later){cr.cooked=(cr.cooked||0)+1; cr.last=new Date().toISOString(); save();} $('#cook').hidden=true; stopTimer(); S.cook=null; try{lock&&lock.release();}catch(_){} renderDetail(); toast('Приятного аппетита! Записал, что вы готовили это сегодня.'); break; }
+    case 'cookdone': { const cr=byId(S.cook.id); if(!cr.later){cr.cooked=(cr.cooked||0)+1; cr.last=new Date().toISOString(); save();} $('#cook').hidden=true; stopTimer(); S.cook=null; unwake(); renderDetail(); toast('Приятного аппетита! Записал, что вы готовили это сегодня.'); break; }
     case 'timer': if (T.iv){ stopTimer(); renderCook(); } else { T.end=Date.now()+(+v)*60000; T.left=(+v)*60; T.iv=setInterval(tick,500); renderCook(); } break;
     case 'add': S.editing=null; openSheet('menu'); break;
     case 'sheet': openSheet(v); break;
@@ -697,12 +754,12 @@ document.addEventListener('click', e => {
     case 'dest': S.dest=v; el.parentElement.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed', b===el)); break;
     case 'parse': {
       const txt=$('#paste-txt').value.trim(); if(!txt){toast('Вставьте или напишите текст рецепта');break;}
-      const p=parseText(txt), cat=$('#f-cat').value, time=$('#f-time').value.trim()||'—', serv=Math.max(1,parseInt($('#f-serv').value)||1);
+      const p=parseText(txt), cat=$('#f-cat').value, time=$('#f-time').value.trim()||'—', serv=Math.max(1,parseInt($('#f-serv').value)||1), modeF=$('#f-mode').value.trim()||p.mode;
       if (S.editing) {
-        const er=byId(S.editing); Object.assign(er,{title:p.title,ings:p.ings,steps:p.steps,cat,time,serv});
+        const er=byId(S.editing); Object.assign(er,{title:p.title,ings:p.ings,steps:p.steps,cat,time,serv,mode:modeF}); if (p.note) er.note = er.note && !er.note.includes(p.note) ? er.note+'\n'+p.note : (er.note||p.note);
         save(); closeSheet(); openRecipe(er.id); toast('Изменения сохранены');
       } else {
-        const nr={id:++S.uid,title:p.title,cat,time,serv,freq:false,later:S.dest==='later',cooked:0,last:'',ings:p.ings,steps:p.steps,note:'',video:null,source:''};
+        const pf=S.prefill||{}; const nr={id:++S.uid,title:p.title,cat,time,serv,mode:modeF,freq:false,later:S.dest==='later',cooked:0,last:'',ings:p.ings,steps:p.steps,note:p.note,video:pf.url&&isVideo(pf.url)?{label:videoLabel(pf.url),url:pf.url}:null,url:pf.url&&!isVideo(pf.url)?pf.url:'',source:pf.source||''}; S.prefill=null;
         S.recipes.push(nr); save(); closeSheet(); S.tab=nr.later?'later':'mine'; render(); openRecipe(nr.id); toast('Рецепт сохранён. Проверьте ингредиенты.');
       }
       break; }
@@ -710,7 +767,7 @@ document.addEventListener('click', e => {
       const u=$('#link-in').value.trim(); if(!/^https?:\/\//.test(u)){toast('Вставьте ссылку, которая начинается с https://');break;}
       let title=$('#link-title').value.trim(); if(!title){ try{title=new URL(u).hostname.replace(/^www\./,'');}catch(_){title='Рецепт по ссылке';} }
       const vid=isVideo(u);
-      const nr={id:++S.uid,title,cat:'Другое',time:'—',serv:4,freq:false,later:true,cooked:0,last:'',ings:[],steps:[],note:'',video:vid?{label:videoLabel(u),url:u}:null,url:vid?'':u,source:'Сохранено по ссылке'};
+      const src=(S.prefill&&S.prefill.source)||sourceOf(u); const nr={id:++S.uid,title,cat:'Другое',time:'—',serv:4,mode:'',freq:false,later:true,cooked:0,last:'',ings:[],steps:[],note:(S.prefill&&S.prefill.note)||'',video:vid?{label:videoLabel(u),url:u}:null,url:vid?'':u,source:src};
       S.recipes.push(nr); save(); closeSheet(); S.tab='later'; render(); toast('Сохранено в «На потом»'); break; }
     case 'newtip': openSheet('tip'); break;
     case 'tipsave': { const t=$('#tip-txt').value.trim(); if(!t){toast('Напишите текст совета');break;} S.tips.unshift({cat:$('#tip-cat').value.trim()||'Разное',t}); save(); closeSheet(); S.tab='ref'; S.ref='tips'; render(); toast('Совет сохранён'); break; }
@@ -718,10 +775,12 @@ document.addEventListener('click', e => {
     case 'shopclear': S.shop=S.shop.filter(s=>!s.done); save(); render(); break;
     case 'shopshare': {
       const text = 'Купить:\n' + S.shop.filter(s=>!s.done).map(s=>'• '+s.t).join('\n');
-      if (navigator.share) navigator.share({text}).catch(()=>{});
+      if (window.Android && Android.shareText) Android.shareText(text);
+      else if (navigator.share) navigator.share({text}).catch(()=>{});
       else if (navigator.clipboard) navigator.clipboard.writeText(text).then(()=>toast('Список скопирован'),()=>{});
       break; }
     case 'export': doExport(); break;
+    case 'voice': startVoice(); break;
     case 'import': $('#importfile').click(); break;
   }
 });
@@ -771,6 +830,7 @@ document.addEventListener('keydown', e => { if (e.key==='Escape') setTimeout(syn
 
 load();
 render();
+{ const q = new URLSearchParams(location.search); if (q.get('text')||q.get('url')) { const t=[q.get('text'),q.get('url')].filter(Boolean).join('\n'); history.replaceState(null,'',location.pathname); setTimeout(()=>window.receiveShared(t, q.get('title')),100); } }
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
