@@ -129,6 +129,11 @@ textarea{min-height:96px;resize:vertical}
 
 .backdrop{position:fixed;inset:0;z-index:60;background:var(--scrim);display:flex;align-items:flex-end;justify-content:center}
 .sheet{background:var(--surface);width:100%;max-width:620px;max-height:92%;overflow-y:auto;border-radius:22px 22px 0 0;padding-top:10px;padding-bottom:calc(20px + env(safe-area-inset-bottom,0px));padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:grid;gap:14px}
+.backdrop.center{align-items:center;z-index:80;padding:16px}
+.ask{background:var(--surface);border-radius:18px;padding:20px;max-width:400px;width:100%;display:grid;gap:16px}
+.ask p{margin:0;font-size:17px;font-weight:600}
+.ask .btn-row{justify-content:flex-end}
+.ask .btn.primary.danger{background:var(--danger);color:#fff;border:0}
 .grip{width:44px;height:5px;border-radius:9px;background:var(--line);justify-self:center}
 .opt{display:flex;gap:14px;align-items:center;text-align:left;padding:14px;border-radius:14px;border:1px solid var(--line);width:100%}
 .opt i{font-style:normal;width:44px;height:44px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center;flex:none}
@@ -209,6 +214,7 @@ td.num{white-space:nowrap;font-weight:700;font-variant-numeric:tabular-nums}
 <div id="detail" class="panel" hidden></div>
 <div id="sheetwrap" class="backdrop" hidden><div id="sheet" class="sheet" role="dialog" aria-modal="true"></div></div>
 <div id="cook" class="cook" hidden></div>
+<div id="askwrap" class="backdrop center" hidden><div class="ask" role="alertdialog" aria-modal="true"><p id="askmsg"></p><div class="btn-row"><button class="btn ghost" id="askno">Отмена</button><button class="btn primary" id="askyes">Да</button></div></div></div>
 <div id="toast" class="toast" hidden role="status"></div>
 <input type="file" id="importfile" accept="application/json,.json" hidden>
 
@@ -284,7 +290,7 @@ function save(){
   clearTimeout(saveTimer);
   saveTimer = setTimeout(() => {
     try { localStorage.setItem(KEY, JSON.stringify(dataObj())); }
-    catch(_){ toast('Не удалось сохранить: в телефоне кончилось место для приложения'); }
+    catch(_){ if (!save.warned) { save.warned=true; toast('Не удалось сохранить изменения в памяти телефона'); } }
   }, 150);
 }
 window.addEventListener('pagehide', () => { clearTimeout(saveTimer); try{ localStorage.setItem(KEY, JSON.stringify(dataObj())); }catch(_){} });
@@ -315,6 +321,14 @@ function fmtDate(iso){
 }
 
 let tt;
+function ask(msg, yes='Да', danger=false){
+  return new Promise(res => {
+    $('#askmsg').textContent = msg; const y=$('#askyes'), n=$('#askno');
+    y.textContent = yes; y.classList.toggle('danger', danger); $('#askwrap').hidden = false; y.focus();
+    const done = v => { $('#askwrap').hidden = true; y.onclick = n.onclick = null; res(v); };
+    y.onclick = () => done(true); n.onclick = () => done(false);
+  });
+}
 function toast(msg){ const t=$('#toast'); t.textContent=msg; t.hidden=false; clearTimeout(tt); tt=setTimeout(()=>t.hidden=true,2600); }
 
 const chev = '<svg class="go" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m9 6 6 6-6 6"/></svg>';
@@ -644,7 +658,7 @@ $('#importfile').addEventListener('change', async e => {
   try {
     const d = JSON.parse(await f.text());
     if (!d || !Array.isArray(d.recipes)) throw 0;
-    if (!confirm(`В копии ${d.recipes.length} ${plural(d.recipes.length,['рецепт','рецепта','рецептов'])}. Заменить ими всё, что сейчас в книге?`)) return;
+    if (!(await ask(`В копии ${d.recipes.length} ${plural(d.recipes.length,['рецепт','рецепта','рецептов'])}. Заменить ими всё, что сейчас в книге?`, 'Заменить', true))) return;
     applyData(d); save(); closeSheet(); S.tab='mine'; render(); syncGuard(); toast('Книга восстановлена из копии');
   } catch(_) { toast('Этот файл не похож на копию книги рецептов'); }
 });
@@ -669,7 +683,7 @@ document.addEventListener('click', e => {
     case 'vidadd': S.showVid=true; renderDetail(); setTimeout(()=>$('#vid-url')&&$('#vid-url').focus(),0); break;
     case 'vidsave': { const u=$('#vid-url').value.trim(); if(!/^https?:\/\//.test(u)){toast('Вставьте ссылку, которая начинается с https://');break;} r.video={label:videoLabel(u),url:u}; save(); renderDetail(); toast('Ссылка на видео сохранена'); break; }
     case 'edit': S.editing=r.id; openSheet('paste'); break;
-    case 'delete': if (confirm(`Удалить рецепт «${r.title}»? Отменить будет нельзя.`)) { S.recipes=S.recipes.filter(x=>x!==r); save(); closeRecipe(); toast('Рецепт удалён'); } break;
+    case 'delete': ask(`Удалить рецепт «${r.title}»? Отменить будет нельзя.`, 'Удалить', true).then(ok => { if (ok) { S.recipes=S.recipes.filter(x=>x!==r); save(); closeRecipe(); toast('Рецепт удалён'); } }); break;
     case 'cookstart': S.cook={id:r.id,i:0}; stopTimer(); renderCook(); $('#cook').hidden=false; wake(); break;
     case 'cookclose': $('#cook').hidden=true; stopTimer(); S.cook=null; try{lock&&lock.release();}catch(_){} break;
     case 'cooknext': S.cook.i++; stopTimer(); renderCook(); break;
@@ -700,7 +714,7 @@ document.addEventListener('click', e => {
       S.recipes.push(nr); save(); closeSheet(); S.tab='later'; render(); toast('Сохранено в «На потом»'); break; }
     case 'newtip': openSheet('tip'); break;
     case 'tipsave': { const t=$('#tip-txt').value.trim(); if(!t){toast('Напишите текст совета');break;} S.tips.unshift({cat:$('#tip-cat').value.trim()||'Разное',t}); save(); closeSheet(); S.tab='ref'; S.ref='tips'; render(); toast('Совет сохранён'); break; }
-    case 'tipdel': if (confirm('Удалить этот совет?')) { S.tips.splice(+v,1); save(); render(); } break;
+    case 'tipdel': ask('Удалить этот совет?', 'Удалить', true).then(ok => { if (ok) { S.tips.splice(+v,1); save(); render(); } }); break;
     case 'shopclear': S.shop=S.shop.filter(s=>!s.done); save(); render(); break;
     case 'shopshare': {
       const text = 'Купить:\n' + S.shop.filter(s=>!s.done).map(s=>'• '+s.t).join('\n');
@@ -727,6 +741,7 @@ document.addEventListener('submit', e => {
 });
 document.addEventListener('keydown', e => {
   if (e.key!=='Escape') return;
+  if (!$('#askwrap').hidden) { $('#askno').click(); return; }
   if (!$('#cook').hidden) { $('#cook').hidden=true; stopTimer(); S.cook=null; }
   else if (!$('#sheetwrap').hidden) closeSheet();
   else if (!$('#detail').hidden) closeRecipe();
@@ -735,12 +750,15 @@ document.addEventListener('keydown', e => {
 /* ---------- Android back button closes the top layer ---------- */
 let guard=false, ignorePop=false;
 const anyOpen = () => !$('#cook').hidden || !$('#sheetwrap').hidden || !$('#detail').hidden;
+const inFrame = (() => { try { return window.self !== window.top; } catch(_) { return true; } })();
 function syncGuard(){
+  if (inFrame) return;
   const open = anyOpen();
   if (open && !guard){ history.pushState({g:1},''); guard=true; }
   else if (!open && guard){ guard=false; ignorePop=true; history.back(); }
 }
 window.addEventListener('popstate', () => {
+  if (inFrame) return;
   if (ignorePop){ ignorePop=false; return; }
   guard=false;
   if (!$('#cook').hidden) { $('#cook').hidden=true; stopTimer(); S.cook=null; try{lock&&lock.release();}catch(_){} }
