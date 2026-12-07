@@ -597,6 +597,30 @@ function sheetHTML(){
 function openSheet(k){ S.sheet=k; $('#sheet').innerHTML=sheetHTML(); $('#sheetwrap').hidden=false; $('#sheet').scrollTop=0; }
 function closeSheet(){ S.sheet=null; S.editing=null; S.prefill=null; $('#sheetwrap').hidden=true; }
 
+/* Text copied from AI chats (Alice, ChatGPT, GigaChat…): drops markdown, citation marks,
+   source links and the "Источники" block, emoji bullets and chatty closing lines. */
+function cleanAI(text){
+  const out=[];
+  for (let l of String(text||'').replace(/ /g,' ').split(/\r?\n/)){
+    const bare = l.trim().replace(/^[>#*_\s]+|[*_:\s]+$/g,'').toLowerCase();
+    if (/^(источники|ссылки|список источников|список литературы|sources)$/.test(bare)) break;
+    if (/^(приятного аппетита|надеюсь|если хотите|если нужно|хотите,? я|могу (также|ещё|еще|подсказать|предложить)|обращайтесь|удачи)/.test(bare)) continue;
+    if (/^\s*(?:[-*_=]\s*){3,}$/.test(l)) continue;                       // --- lines
+    if (/^\s*\|?[\s:|-]+\|[\s:|-]*$/.test(l)) continue;                    // |---|---| table rule
+    if (/^\s*\|.*\|\s*$/.test(l)) { const c=l.trim().replace(/^\||\|$/g,'').split('|').map(x=>x.trim()).filter(Boolean); l = c.length>1 ? c[0]+' — '+c.slice(1).join(' ') : (c[0]||''); }
+    l = l.replace(/\[([^\]]+)\]\((?:https?:)?[^)]*\)/g,'$1')              // [text](url) → text
+         .replace(/【[^】]*】|\[\^?\d+(?:\s*[,–-]\s*\d+)*\]/g,'')              // [1] [2, 3] 【1】
+         .replace(/[¹²³⁴⁵⁶⁷⁸⁹⁰]+/g,'')
+         .replace(/\s*\((?:источник|по данным|см\.)[^)]*\)/gi,'')
+         .replace(/(^|\s)\(?(?:www\.)?[a-z0-9-]+(?:\.[a-z0-9-]+)*\.(?:ru|com|net|org|рф|su|info|io|me|by|kz|ua|tv)(?:\/\S*)?\)?(?:\s*\+\s*\d+)?(?=$|[\s.,;])/gi,'$1')
+         .replace(/^\s*>+\s?/,'').replace(/^\s*#{1,6}\s*/,'')
+         .replace(/\*\*|__/g,'').replace(/(^|\s)\*(\S(?:[^*]*\S)?)\*(?=$|[\s.,:;!?])/g,'$1$2')
+         .replace(/[\p{Extended_Pictographic}☀-➿️‍\u{1F3FB}-\u{1F3FF}]+/gu,'')
+         .replace(/\s+([.,;:])/g,'$1').replace(/[ \t]{2,}/g,' ').trimEnd();
+    out.push(l);
+  }
+  return out.join('\n').replace(/\n{3,}/g,'\n\n').trim();
+}
 function cleanMd(t){ return String(t||'').replace(/\*\*/g,'').replace(/^\s*[*•]\s+/,'• ').trim(); }
 function splitDash(l){
   // first dash between spaces (or a colon) that is not inside brackets
@@ -609,7 +633,7 @@ function splitDash(l){
   }
   return [l.trim(), ''];
 }
-const dropDot = u => /(?:^|[\s.])(?:л|г|ст|ч|стак|зубч)\.$/.test(u) ? u : u.replace(/[.;]+$/,'');
+const dropDot = u => /(?:^|[\s.])(?:л|г|ст|ч|стак|зубч|шт)\.$/.test(u) ? u : u.replace(/[.;]+$/,'');
 function amount(rest){
   rest = dropDot(rest.trim()).trim();
   const m = rest.match(/^(\d+(?:[.,]\d+)?)(?!\s*[–\-]\s*\d)(?![\d\/.,])\s*(.*)$/);
@@ -648,14 +672,16 @@ function repairRecipe(r){
   r.note = String(r.note||'').split('\n').map(cleanMd).filter(x=>x && x!=='.').join('\n');
 }
 function parseText(text){
-  const lines = text.split(/\r?\n/).map(cleanMd).filter(x=>x && x!=='.');
+  const lines = cleanAI(text).split(/\r?\n/).map(cleanMd).filter(x=>x && x!=='.' && !/^https?:\/\/\S+$/.test(x));
   const title = (lines.shift() || 'Новый рецепт').replace(/^#+\s*/,'');
-  let mode='ing'; const ings=[], steps=[], notes=[]; let cook='';
+  // words before an "Ингредиенты" heading ("Вот простой рецепт…") go to the notes
+  let mode = lines.some(l=>/^(ингредиент|продукты|состав)/i.test(l)) ? 'pre' : 'ing';
+  const ings=[], steps=[], notes=[]; let cook='';
   for (const l of lines){
     const low=l.toLowerCase();
     if (/^(заметк|примечани|советы?:|совет\b)/.test(low)) { mode='note'; const rest=l.replace(/^[^:]*:\s*/,''); if (rest!==l && rest) notes.push(rest); continue; }
     if (/^(температура|режим|духовка|выпекать при)/.test(low) && /°|градус|мин|час/.test(low)) { cook = l.replace(/^(температура и время|температура|режим)\s*:?\s*/i,''); continue; }
-    if (mode==='note') { notes.push(l); continue; }
+    if (mode==='note' || (mode==='pre' && !/^(ингредиент|продукты|состав)/.test(low))) { notes.push(l); continue; }
     if (/^(ингредиент|продукты|состав)/.test(low)) { mode='ing'; continue; }
     if (/^(приготовление|способ|как готовить|шаги|рецепт:)/.test(low)) { mode='step'; continue; }
     if (mode==='ing' && /^\d+[.)]\s/.test(l)) mode='step';
@@ -670,7 +696,7 @@ function sourceOf(u){ return /tiktok/.test(u)?'Из TikTok':/t\.me|telegram/.tes
 
 /* ---------- text or link shared from another app (TikTok, Telegram, browser) ---------- */
 window.receiveShared = function(text, subject){
-  text = String(text||'').trim(); subject = String(subject||'').trim();
+  text = cleanAI(text); subject = String(subject||'').trim();
   const m = text.match(/https?:\/\/\S+/); const url = m ? m[0].replace(/[).,]+$/,'') : '';
   const rest = text.replace(url,'').replace(/\n{3,}/g,'\n\n').trim();
   const lines = rest.split(/\r?\n/).filter(l=>l.trim());
