@@ -660,7 +660,12 @@ function amount(rest){
 }
 function parseIng(l){
   l = cleanMd(l).replace(/^[-•*–—]\s*/,'');
-  const [n, rest] = splitDash(l);
+  let [n, rest] = splitDash(l);
+  if (!rest) {   // written without a dash: "мука 2 стакана", "соль по вкусу", "щепотка соли" stays as is
+    const m = n.match(/^(.*?[^\d\s,])\s+(\d+(?:[.,]\d+)?(?:\s*[–-]\s*\d+(?:[.,]\d+)?)?(?:\s*\S+.*)?|по вкусу|для подачи|на кончике ножа)$/i);
+    if (m && !/\d/.test(m[1])) { n = m[1]; rest = m[2]; }
+  }
+  n = n.charAt(0).toUpperCase() + n.slice(1);
   if (!rest) return I(n, null, '');
   const [q, u] = amount(rest);
   return I(n, q, u);
